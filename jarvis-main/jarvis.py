@@ -1,9 +1,19 @@
+"""Jarvis: a practical Windows desktop voice assistant.
+
+Voice recognition and gTTS use online services. Local commands work offline.
+"""
+from __future__ import annotations
+
 import os
+import re
+import shutil
+import subprocess
 import tempfile
 import time
 import webbrowser
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote_plus
 
 import psutil
 import pyautogui
@@ -15,13 +25,11 @@ from dotenv import load_dotenv
 from gtts import gTTS
 from pygame import mixer
 
-# Paths and configuration
 BASE_DIR = Path(__file__).resolve().parent
 MUSIC_DIR = BASE_DIR / "Music"
 SCREENSHOT_DIR = BASE_DIR / "Screenshots"
 DATA_DIR = BASE_DIR / "data"
 REMINDER_FILE = DATA_DIR / "reminders.txt"
-
 for folder in (MUSIC_DIR, SCREENSHOT_DIR, DATA_DIR):
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -34,27 +42,26 @@ current_song_index = 0
 try:
     mixer.init()
     audio_available = True
-except Exception as error:
-    print(f"Audio initialization warning: {error}")
+except Exception as exc:
+    print(f"Audio initialization warning: {exc}")
 
 
-def speak(message):
-    """Print and speak a message. Uses a temporary MP3 file."""
+def speak(message: str) -> None:
+    """Print a response and speak it when audio output is available."""
     print(f"\nJarvis: {message}")
     if not audio_available:
         return
-
     temp_path = None
     try:
-        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False, dir=BASE_DIR) as f:
-            temp_path = f.name
+        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False, dir=BASE_DIR) as handle:
+            temp_path = handle.name
         gTTS(text=str(message), lang="en").save(temp_path)
         mixer.music.load(temp_path)
         mixer.music.play()
         while mixer.music.get_busy():
             time.sleep(0.1)
-    except Exception as error:
-        print(f"Speech output error: {error}")
+    except Exception as exc:
+        print(f"Speech output error: {exc}")
     finally:
         try:
             mixer.music.unload()
@@ -67,273 +74,305 @@ def speak(message):
                 pass
 
 
-def take_command():
-    """Listen once and return recognized speech in lowercase."""
+def take_command() -> str:
+    """Capture one voice command; return empty text when no usable speech is heard."""
     recognizer = sr.Recognizer()
     try:
         with sr.Microphone() as source:
             print("\nListening...")
-            recognizer.adjust_for_ambient_noise(source, duration=0.5)
+            recognizer.adjust_for_ambient_noise(source, duration=0.4)
             audio = recognizer.listen(source, timeout=5, phrase_time_limit=8)
         print("Recognizing...")
-        query = recognizer.recognize_google(audio, language="en-IN")
+        query = recognizer.recognize_google(audio, language="en-IN").lower().strip()
         print(f"You: {query}")
-        return query.lower().strip()
+        return query
     except sr.WaitTimeoutError:
         print("No speech detected.")
     except sr.UnknownValueError:
         print("Sorry, I could not understand.")
-    except sr.RequestError as error:
-        print(f"Speech recognition service error: {error}")
-    except Exception as error:
-        print(f"Voice input error: {error}")
+    except sr.RequestError as exc:
+        print(f"Speech recognition service error: {exc}")
+    except Exception as exc:
+        print(f"Voice input error: {exc}")
     return ""
 
 
-def get_songs():
+def get_songs() -> list[Path]:
     return sorted(
-        (p for p in MUSIC_DIR.iterdir()
-         if p.is_file() and p.suffix.lower() in MUSIC_FORMATS),
-        key=lambda p: p.name.lower()
+        (item for item in MUSIC_DIR.iterdir()
+         if item.is_file() and item.suffix.lower() in MUSIC_FORMATS),
+        key=lambda item: item.name.lower(),
     )
 
 
-def play_music(index=0):
+def play_music(index: int = 0) -> None:
     global current_song_index
     if not audio_available:
-        speak("The audio player is unavailable.")
+        speak("Audio playback is unavailable on this computer.")
         return
     songs = get_songs()
     if not songs:
-        speak("Your Music folder is empty. Add music files first.")
+        speak("Your Music folder is empty. Add MP3, WAV, or OGG files and try again.")
         return
     current_song_index = index % len(songs)
     song = songs[current_song_index]
-    # Announce before playback: speech and music share pygame's music channel.
-    speak(f"Playing {song.stem}")
     try:
         mixer.music.load(str(song))
         mixer.music.play()
-    except Exception as error:
-        speak("I could not play that song.")
-        print(f"Music error: {error}")
+        speak(f"Now playing {song.stem}.")
+    except Exception as exc:
+        speak("I could not play that audio file.")
+        print(f"Music error: {exc}")
 
 
-def next_song():
-    if get_songs():
-        play_music(current_song_index + 1)
-    else:
-        speak("No songs are available.")
+def next_song() -> None:
+    play_music(current_song_index + 1)
 
 
-def previous_song():
-    if get_songs():
-        play_music(current_song_index - 1)
-    else:
-        speak("No songs are available.")
+def previous_song() -> None:
+    play_music(current_song_index - 1)
 
 
-def pause_music():
+def pause_music() -> None:
     if audio_available and mixer.music.get_busy():
         mixer.music.pause()
-        print("Jarvis: Music paused.")
+        speak("Music paused.")
     else:
         speak("No music is currently playing.")
 
 
-def resume_music():
+def resume_music() -> None:
     if audio_available:
         mixer.music.unpause()
-        print("Jarvis: Resuming music.")
+        speak("Resuming music.")
 
 
-def stop_music():
+def stop_music() -> None:
     if audio_available:
         mixer.music.stop()
     speak("Music stopped.")
 
 
-def system_status():
-    try:
-        cpu = psutil.cpu_percent(interval=1)
-        memory = psutil.virtual_memory().percent
-        battery = psutil.sensors_battery()
-        message = f"CPU usage is {cpu} percent. Memory usage is {memory} percent."
-        message += (f" Battery level is {battery.percent} percent."
-                    if battery is not None
-                    else " Battery information is not available.")
-        speak(message)
-    except Exception as error:
-        speak("I could not retrieve system information.")
-        print(f"System status error: {error}")
-
-
-def get_weather(city):
-    if not WEATHER_API_KEY:
-        speak("Weather is not configured. Add your API key to the .env file.")
-        return
-    try:
-        response = requests.get(
-            "https://api.openweathermap.org/data/2.5/weather",
-            params={"q": city, "appid": WEATHER_API_KEY, "units": "metric"},
-            timeout=10
-        )
-        response.raise_for_status()
-        data = response.json()
-        temp = data["main"]["temp"]
-        description = data["weather"][0]["description"]
-        speak(f"The temperature in {city} is {temp} degrees Celsius with {description}.")
-    except requests.RequestException as error:
-        speak("I could not connect to the weather service.")
-        print(f"Weather request error: {error}")
-    except (KeyError, IndexError, ValueError) as error:
-        speak("The weather service returned unexpected information.")
-        print(f"Weather data error: {error}")
-
-
-def open_application(name):
-    apps = {
-        "notepad": "notepad.exe",
-        "calculator": "calc.exe",
-        "file explorer": "explorer.exe"
+def open_application(name: str) -> None:
+    """Open a supported Windows app or website; browser fallback uses default browser."""
+    aliases = {
+        "chrome": "chrome", "google chrome": "chrome", "browser": "browser",
+        "edge": "msedge", "microsoft edge": "msedge",
+        "notepad": "notepad.exe", "calculator": "calc.exe",
+        "calc": "calc.exe", "file explorer": "explorer.exe", "explorer": "explorer.exe",
+        "vscode": "code", "vs code": "code", "visual studio code": "code",
     }
     sites = {
         "google": "https://www.google.com",
         "youtube": "https://www.youtube.com",
         "github": "https://github.com",
-        "linkedin": "https://www.linkedin.com"
+        "linkedin": "https://www.linkedin.com",
+        "gmail": "https://mail.google.com",
     }
+    key = name.lower().strip()
     try:
-        if name in sites:
-            webbrowser.open(sites[name])
-        elif name in apps:
-            os.startfile(apps[name])
+        if key in sites:
+            webbrowser.open(sites[key])
+        elif key in {"chrome", "google chrome"}:
+            candidates = [
+                os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
+                os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"),
+                os.path.expandvars(r"%LocalAppData%\Google\Chrome\Application\chrome.exe"),
+            ]
+            chrome_path = next((p for p in candidates if p and Path(p).is_file()), None)
+            if chrome_path:
+                subprocess.Popen([chrome_path])
+            else:
+                # On Windows, the registered default browser is a safe fallback.
+                webbrowser.open("https://www.google.com")
+                speak("Chrome was not found. I opened your default browser instead.")
+                return
+        elif key in {"browser", "edge", "microsoft edge"}:
+            webbrowser.open("https://www.google.com")
+        elif key in aliases:
+            executable = aliases[key]
+            if executable == "code" and shutil.which("code") is None:
+                speak("Visual Studio Code command line is not available.")
+                return
+            subprocess.Popen([executable], shell=False)
         else:
-            speak(f"I do not have {name} configured yet.")
+            speak(f"I do not have {name} configured. Try Chrome, Edge, Notepad, Calculator, or File Explorer.")
             return
         speak(f"Opening {name}.")
-    except Exception as error:
+    except (OSError, subprocess.SubprocessError) as exc:
         speak(f"I could not open {name}.")
-        print(f"Application error: {error}")
+        print(f"Application launch error: {exc}")
 
 
-def add_reminder(reminder):
-    if not reminder:
-        speak("I did not hear the reminder.")
+def get_weather(city: str) -> None:
+    if not WEATHER_API_KEY:
+        speak("Weather is not configured. Add your OpenWeatherMap key to the .env file.")
         return
     try:
-        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-        with REMINDER_FILE.open("a", encoding="utf-8") as file:
-            file.write(f"{stamp} | {reminder}\n")
-        speak("Your reminder has been saved.")
-    except OSError as error:
-        speak("I could not save your reminder.")
-        print(f"Reminder error: {error}")
+        response = requests.get(
+            "https://api.openweathermap.org/data/2.5/weather",
+            params={"q": city, "appid": WEATHER_API_KEY, "units": "metric"},
+            timeout=10,
+        )
+        response.raise_for_status()
+        result = response.json()
+        temperature = result["main"]["temp"]
+        description = result["weather"][0]["description"]
+        speak(f"The weather in {city} is {temperature} degrees Celsius with {description}.")
+    except requests.RequestException as exc:
+        speak("I could not retrieve weather. Check your internet connection and API key.")
+        print(f"Weather request error: {exc}")
+    except (KeyError, IndexError, ValueError) as exc:
+        speak("The weather service returned an unexpected response.")
+        print(f"Weather data error: {exc}")
 
 
-def read_reminders():
+def extract_weather_city(query: str) -> str:
+    """Extract a city from common natural-language weather requests."""
+    cleaned = query.lower().strip()
+    cleaned = re.sub(r"^(what is|what's|tell me|give me|show me)\s+", "", cleaned)
+    cleaned = re.sub(r"^(the\s+)?(weather report|weather|temperature|forecast)\s*(in|for|of)?\s*", "", cleaned)
+    cleaned = re.sub(r"^(in|for|of)\s+", "", cleaned)
+    cleaned = re.sub(r"\s*(today|right now|currently)$", "", cleaned)
+    return cleaned.strip(" ?.,") 
+
+
+def add_reminder(reminder: str) -> None:
+    if not reminder.strip():
+        speak("Please tell me what reminder to save.")
+        return
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     try:
-        if not REMINDER_FILE.exists() or not REMINDER_FILE.read_text(encoding="utf-8").strip():
+        with REMINDER_FILE.open("a", encoding="utf-8") as file:
+            file.write(f"{stamp} | {reminder.strip()}\n")
+        speak("Your reminder has been saved.")
+    except OSError as exc:
+        speak("I could not save that reminder.")
+        print(f"Reminder error: {exc}")
+
+
+def read_reminders() -> None:
+    try:
+        content = REMINDER_FILE.read_text(encoding="utf-8").strip() if REMINDER_FILE.exists() else ""
+        if not content:
             speak("You do not have any saved reminders.")
-            return
-        speak("Here are your saved reminders.")
-        print(REMINDER_FILE.read_text(encoding="utf-8"))
-    except OSError as error:
+        else:
+            speak("Here are your saved reminders.")
+            print(content)
+    except OSError as exc:
         speak("I could not read your reminders.")
-        print(f"Reminder error: {error}")
+        print(f"Reminder error: {exc}")
 
 
-def take_screenshot():
+def take_screenshot() -> None:
     try:
         path = SCREENSHOT_DIR / datetime.now().strftime("screenshot_%Y%m%d_%H%M%S.png")
         pyautogui.screenshot().save(path)
         speak("Screenshot saved successfully.")
         print(f"Saved to: {path}")
-    except Exception as error:
+    except Exception as exc:
         speak("I could not take a screenshot.")
-        print(f"Screenshot error: {error}")
+        print(f"Screenshot error: {exc}")
 
 
-def search_wikipedia(topic):
+def system_status() -> None:
     try:
-        result = wikipedia.summary(topic, sentences=2, auto_suggest=True)
-        speak("According to Wikipedia.")
-        speak(result)
+        cpu = psutil.cpu_percent(interval=1)
+        memory = psutil.virtual_memory().percent
+        battery = psutil.sensors_battery()
+        message = f"CPU usage is {cpu} percent and memory usage is {memory} percent."
+        message += f" Battery is {battery.percent} percent." if battery else " Battery status is unavailable."
+        speak(message)
+    except Exception as exc:
+        speak("I could not read system status.")
+        print(f"System status error: {exc}")
+
+
+def search_wikipedia(topic: str) -> None:
+    try:
+        summary = wikipedia.summary(topic, sentences=2, auto_suggest=True)
+        speak(summary)
     except wikipedia.exceptions.DisambiguationError:
         speak("That topic has multiple meanings. Please be more specific.")
     except wikipedia.exceptions.PageError:
         speak("I could not find that topic on Wikipedia.")
-    except Exception as error:
-        speak("Wikipedia search failed.")
-        print(f"Wikipedia error: {error}")
+    except Exception as exc:
+        speak("Wikipedia search failed. Check your internet connection.")
+        print(f"Wikipedia error: {exc}")
 
 
-def confirm_system_action(action):
+def confirm_system_action(action: str) -> None:
     speak(f"To confirm {action}, type YES in the terminal.")
     if input("Type YES to confirm: ").strip() != "YES":
         speak("Action cancelled.")
         return
     command = "shutdown /s /t 10" if action == "shutdown" else "shutdown /r /t 10"
-    os.system(command)
+    subprocess.run(command, shell=True, check=False)
     speak(f"{action.capitalize()} has been scheduled.")
 
 
-def process_command(query):
-    """Handle one command. Return False when Jarvis should exit."""
+def process_command(query: str) -> bool:
+    """Process one recognized utterance. Return False to stop the assistant."""
+    query = re.sub(r"\s+", " ", (query or "").lower()).strip(" .,!?")
     if not query:
         return True
-    query = query.lower().strip()
 
-    if query in {"bye", "exit", "quit", "offline", "stop jarvis"}:
+    exit_phrases = {"bye", "goodbye", "exit", "quit", "offline", "stop jarvis", "exit jarvis", "deactivate"}
+    if query in exit_phrases or query in {"close jarvis", "shut down jarvis"}:
         speak("Going offline. Goodbye.")
         return False
-    elif query.startswith("weather in "):
-        get_weather(query.removeprefix("weather in ").strip())
-    elif "weather" in query or "temperature" in query:
-        speak("Please say weather in followed by the city name.")
+
+    if "weather" in query or "temperature" in query or "forecast" in query:
+        city = extract_weather_city(query)
+        if city:
+            get_weather(city)
+        else:
+            speak("Please say the city, for example: weather in Hyderabad.")
+    elif query.startswith(("open ", "launch ", "start ")):
+        target = re.sub(r"^(open|launch|start)\s+", "", query).strip()
+        open_application(target)
+    elif any(phrase in query for phrase in ("play music", "play the music", "play song", "play a song", "start music")):
+        play_music()
+    elif "next song" in query or query == "next":
+        next_song()
+    elif "previous song" in query or query == "previous":
+        previous_song()
+    elif "pause" in query and ("music" in query or "song" in query):
+        pause_music()
+    elif ("resume" in query or "continue" in query) and ("music" in query or "song" in query):
+        resume_music()
+    elif "stop" in query and ("music" in query or "song" in query):
+        stop_music()
+    elif query.startswith(("remember ", "set a reminder ", "remind me to ", "add reminder ")):
+        reminder = re.sub(r"^(remember|set a reminder|remind me to|add reminder)\s*", "", query)
+        add_reminder(reminder)
+    elif "read my reminders" in query or "show reminders" in query or "list reminders" in query:
+        read_reminders()
+    elif "screenshot" in query or "screen shot" in query:
+        take_screenshot()
+    elif "system status" in query or "system information" in query or "cpu usage" in query:
+        system_status()
     elif query.startswith("wikipedia "):
         search_wikipedia(query.removeprefix("wikipedia ").strip())
-    elif "system status" in query or "system information" in query:
-        system_status()
-    elif "screenshot" in query:
-        take_screenshot()
-    elif query.startswith("remember "):
-        add_reminder(query.removeprefix("remember ").strip())
-    elif "read my reminders" in query or "show reminders" in query:
-        read_reminders()
-    elif query in {"play music", "play song"}:
-        play_music()
-    elif query in {"next", "next song"}:
-        next_song()
-    elif query in {"previous", "previous song"}:
-        previous_song()
-    elif "pause music" in query:
-        pause_music()
-    elif "resume music" in query:
-        resume_music()
-    elif "stop music" in query:
-        stop_music()
     elif "joke" in query:
         speak(pyjokes.get_joke())
-    elif query.startswith("open "):
-        open_application(query.removeprefix("open ").strip())
     elif "who are you" in query or "introduce yourself" in query:
-        speak("I am Jarvis, your personal desktop assistant.")
-    elif "shutdown computer" in query:
+        speak("I am Jarvis, your personal Windows desktop assistant.")
+    elif "shutdown computer" in query or "shut down computer" in query:
         confirm_system_action("shutdown")
     elif "restart computer" in query:
         confirm_system_action("restart")
     elif "time" in query:
         speak(f"The time is {datetime.now().strftime('%I:%M %p')}.")
-    elif "date" in query:
+    elif "date" in query or "today's day" in query:
         speak(f"Today is {datetime.now().strftime('%d %B %Y')}.")
     else:
-        speak("I do not recognize that command yet.")
+        speak("I did not understand that command. Try saying open Chrome, weather in Hyderabad, or play music.")
     return True
 
 
-def main():
-    speak("Initializing Jarvis. How can I help you?")
+def main() -> None:
+    speak("Jarvis is ready. How can I help you?")
     try:
         while True:
             try:
@@ -342,8 +381,8 @@ def main():
             except KeyboardInterrupt:
                 print("\nKeyboard interrupt received.")
                 break
-            except Exception as error:
-                print(f"Command processing error: {error}")
+            except Exception as exc:
+                print(f"Command processing error: {exc}")
                 speak("Something went wrong. I am still running.")
     finally:
         if audio_available:

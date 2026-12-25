@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import webbrowser
@@ -168,6 +169,9 @@ def open_application(name: str) -> None:
         "github": "https://github.com",
         "linkedin": "https://www.linkedin.com",
         "gmail": "https://mail.google.com",
+        "naukri": "https://www.naukri.com/mnjuser/profile",
+        "naukri profile": "https://www.naukri.com/mnjuser/profile",
+        "my naukri profile": "https://www.naukri.com/mnjuser/profile",
     }
     key = name.lower().strip()
     try:
@@ -202,6 +206,20 @@ def open_application(name: str) -> None:
     except (OSError, subprocess.SubprocessError) as exc:
         speak(f"I could not open {name}.")
         print(f"Application launch error: {exc}")
+
+
+def start_dashboard() -> None:
+    """Start the local holographic dashboard in a separate process."""
+    script = BASE_DIR / "dashboard" / "server.py"
+    if not script.is_file():
+        speak("The Jarvis dashboard files were not found. Pull the latest GitHub updates.")
+        return
+    try:
+        subprocess.Popen([sys.executable, str(script)], cwd=str(BASE_DIR), shell=False)
+        speak("Starting your Jarvis dashboard. It will open in your browser.")
+    except OSError as exc:
+        speak("I could not start the Jarvis dashboard.")
+        print(f"Dashboard launch error: {exc}")
 
 
 def get_weather(city: str) -> None:
@@ -328,6 +346,8 @@ def process_command(query: str) -> bool:
             get_weather(city)
         else:
             speak("Please say the city, for example: weather in Hyderabad.")
+    elif query in {"open dashboard", "start dashboard", "launch dashboard", "open jarvis dashboard", "start jarvis dashboard"}:
+        start_dashboard()
     elif query.startswith(("open ", "launch ", "start ")):
         target = re.sub(r"^(open|launch|start)\s+", "", query).strip()
         open_application(target)
@@ -346,7 +366,7 @@ def process_command(query: str) -> bool:
     elif query.startswith(("remember ", "set a reminder ", "remind me to ", "add reminder ")):
         reminder = re.sub(r"^(remember|set a reminder|remind me to|add reminder)\s*", "", query)
         add_reminder(reminder)
-    elif "read my reminders" in query or "show reminders" in query or "list reminders" in query:
+    elif query in {"reminders", "my reminders", "show my reminders"} or "read my reminders" in query or "show reminders" in query or "list reminders" in query:
         read_reminders()
     elif "screenshot" in query or "screen shot" in query:
         take_screenshot()

@@ -31,6 +31,7 @@ MUSIC_DIR = BASE_DIR / "Music"
 SCREENSHOT_DIR = BASE_DIR / "Screenshots"
 DATA_DIR = BASE_DIR / "data"
 REMINDER_FILE = DATA_DIR / "reminders.txt"
+DASHBOARD_CONTROL_FILE = DATA_DIR / "dashboard_control.txt"
 for folder in (MUSIC_DIR, SCREENSHOT_DIR, DATA_DIR):
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -396,6 +397,12 @@ def main() -> None:
     try:
         while True:
             try:
+                if DASHBOARD_CONTROL_FILE.exists():
+                    control = DASHBOARD_CONTROL_FILE.read_text(encoding="utf-8").strip().lower()
+                    DASHBOARD_CONTROL_FILE.unlink(missing_ok=True)
+                    if control in {"deactivate", "exit"}:
+                        speak("Jarvis assistant deactivated from the dashboard. Goodbye.")
+                        break
                 if not process_command(take_command()):
                     break
             except KeyboardInterrupt:

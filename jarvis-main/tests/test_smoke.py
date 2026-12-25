@@ -39,6 +39,21 @@ class JarvisTests(unittest.TestCase):
             jarvis.process_command("open Chrome")
             opener.assert_called_once_with("chrome")
 
+    def test_open_naukri_profile_routes(self):
+        with patch.object(jarvis, "open_application") as opener:
+            jarvis.process_command("open my naukri profile")
+            opener.assert_called_once_with("my naukri profile")
+
+    def test_dashboard_command_routes(self):
+        with patch.object(jarvis, "start_dashboard") as starter:
+            jarvis.process_command("open dashboard")
+            starter.assert_called_once_with()
+
+    def test_reminders_shortcut_routes(self):
+        with patch.object(jarvis, "read_reminders") as reader:
+            jarvis.process_command("reminders")
+            reader.assert_called_once_with()
+
     def test_music_phrase_routes(self):
         with patch.object(jarvis, "play_music") as play:
             jarvis.process_command("play the music")

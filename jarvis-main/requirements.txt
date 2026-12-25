@@ -7,3 +7,5 @@ pyjokes>=0.6,<1
 requests>=2.31,<3
 wikipedia>=1.4,<2
 python-dotenv>=1.0,<2
+Pillow>=10,<13
+pyscreeze>=0.1.30,<1

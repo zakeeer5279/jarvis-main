@@ -1,0 +1,3 @@
+# Optional native Windows desktop wrapper for the web dashboard
+-r requirements.txt
+pywebview>=5,<7

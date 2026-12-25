@@ -317,7 +317,7 @@ def process_command(query: str) -> bool:
     if not query:
         return True
 
-    exit_phrases = {"bye", "goodbye", "exit", "quit", "offline", "stop jarvis", "exit jarvis", "deactivate"}
+    exit_phrases = {"bye", "goodbye", "exit", "exit jar", "quit", "offline", "stop jarvis", "exit jarvis", "deactivate"}
     if query in exit_phrases or query in {"close jarvis", "shut down jarvis"}:
         speak("Going offline. Goodbye.")
         return False

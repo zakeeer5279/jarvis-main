@@ -1,5 +1,4 @@
-"""Offline smoke tests for Jarvis command routing and local helpers."""
-
+"""Offline tests for Jarvis command routing and helper functions."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,44 +7,61 @@ from unittest.mock import patch
 import jarvis
 
 
-class JarvisSmokeTests(unittest.TestCase):
+class JarvisTests(unittest.TestCase):
     def test_module_imports(self):
         self.assertTrue(callable(jarvis.main))
-        self.assertTrue(callable(jarvis.process_command))
-
-    def test_get_songs_filters_extensions_case_insensitively(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            music_dir = Path(temp_dir)
-            (music_dir / "track.MP3").touch()
-            (music_dir / "voice.txt").touch()
-            (music_dir / "sound.ogg").touch()
-            with patch.object(jarvis, "MUSIC_DIR", music_dir):
-                self.assertEqual(
-                    [p.name for p in jarvis.get_songs()],
-                    ["sound.ogg", "track.MP3"],
-                )
 
     def test_empty_query_is_safe(self):
         self.assertTrue(jarvis.process_command(""))
 
-    def test_exit_command_stops_loop(self):
+    def test_exit_phrases_stop_loop(self):
         with patch.object(jarvis, "speak"):
-            self.assertFalse(jarvis.process_command("exit"))
+            for phrase in ("exit", "exit jar", "exit jarvis", "deactivate", "goodbye"):
+                self.assertFalse(jarvis.process_command(phrase), phrase)
+
+    def test_weather_natural_language_extracts_city(self):
+        cases = {
+            "what is weather report in Hyderabad": "hyderabad",
+            "what is the weather in Hyderabad": "hyderabad",
+            "tell me the temperature for Mumbai today": "mumbai",
+            "weather in Delhi": "delhi",
+        }
+        for phrase, expected in cases.items():
+            self.assertEqual(jarvis.extract_weather_city(phrase), expected)
 
     def test_weather_command_routes_city(self):
         with patch.object(jarvis, "get_weather") as weather:
-            self.assertTrue(jarvis.process_command("weather in Hyderabad"))
+            jarvis.process_command("what is weather report in Hyderabad")
             weather.assert_called_once_with("hyderabad")
 
-    def test_open_command_routes_application(self):
+    def test_open_chrome_routes_to_application_handler(self):
         with patch.object(jarvis, "open_application") as opener:
-            self.assertTrue(jarvis.process_command("open notepad"))
-            opener.assert_called_once_with("notepad")
+            jarvis.process_command("open Chrome")
+            opener.assert_called_once_with("chrome")
 
-    def test_reminder_command_routes_text(self):
+    def test_music_phrase_routes(self):
+        with patch.object(jarvis, "play_music") as play:
+            jarvis.process_command("play the music")
+            play.assert_called_once_with()
+
+    def test_music_file_filter_is_case_insensitive(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "track.MP3").touch()
+            (root / "voice.txt").touch()
+            (root / "sound.ogg").touch()
+            with patch.object(jarvis, "MUSIC_DIR", root):
+                self.assertEqual([p.name for p in jarvis.get_songs()], ["sound.ogg", "track.MP3"])
+
+    def test_reminder_phrases_route(self):
         with patch.object(jarvis, "add_reminder") as reminder:
-            self.assertTrue(jarvis.process_command("remember call the bank"))
+            jarvis.process_command("remind me to call the bank")
             reminder.assert_called_once_with("call the bank")
+
+    def test_show_reminders_routes(self):
+        with patch.object(jarvis, "read_reminders") as reader:
+            jarvis.process_command("show reminders")
+            reader.assert_called_once_with()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local assistant data
+Music/*
+!Music/.gitkeep
+Screenshots/*
+!Screenshots/.gitkeep
+data/*
+!data/.gitkeep
+
+# Temporary audio and logs
+temp_voice.mp3
+*.mp3.tmp
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

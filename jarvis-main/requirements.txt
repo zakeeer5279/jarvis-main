@@ -1,0 +1,8 @@
+gTTS
+pygame
+SpeechRecognition
+pyautogui
+psutil
+pyjokes
+requests
+wikipedia

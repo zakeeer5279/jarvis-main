@@ -19,6 +19,8 @@ import psutil
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = int(os.getenv("JARVIS_DASHBOARD_PORT", "8765"))
+CONTROL_FILE = ROOT.parent / "data" / "dashboard_control.txt"
+HTTP_SERVER = None
 
 SITES = {
     "google": "https://www.google.com",
@@ -68,7 +70,27 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/action":
+        global HTTP_SERVER
+        endpoint = urlparse(self.path).path
+        if endpoint == "/api/control":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                data = json.loads(self.rfile.read(length) or b"{}")
+                command = str(data.get("command", "")).strip().lower()
+            except (ValueError, json.JSONDecodeError):
+                self._json(400, {"ok": False, "message": "Invalid request"})
+                return
+            if command not in {"deactivate", "exit"}:
+                self._json(403, {"ok": False, "message": "Control command is not allowed"})
+                return
+            CONTROL_FILE.parent.mkdir(parents=True, exist_ok=True)
+            CONTROL_FILE.write_text(command, encoding="utf-8")
+            self._json(200, {"ok": True, "message": "Jarvis " + command + " requested. The assistant will stop after its current listening cycle."})
+            if command == "exit" and HTTP_SERVER is not None:
+                import threading
+                threading.Thread(target=HTTP_SERVER.shutdown, daemon=True).start()
+            return
+        if endpoint != "/api/action":
             self._json(404, {"ok": False, "message": "Unknown endpoint"})
             return
         try:
@@ -109,7 +131,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
 
 def main():
+    global HTTP_SERVER
     server = ThreadingHTTPServer((HOST, PORT), DashboardHandler)
+    HTTP_SERVER = server
     print(f"Jarvis dashboard running at http://{HOST}:{PORT}")
     print("Local access only. Press Ctrl+C to stop.")
     try:

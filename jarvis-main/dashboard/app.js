@@ -24,7 +24,12 @@ async function refreshStatus() {
 }
 
 async function runAction(action) {
-  setResponse("Processing: " + action.replace("open:", "open "));
+  const description = action.replace("open:", "open ");
+  if (!window.confirm(`Jarvis is requesting permission to: ${description}. Proceed?`)) {
+    setResponse("Permission denied. No action was taken.");
+    return;
+  }
+  setResponse("Processing: " + description);
   try {
     const res = await fetch("/api/action", {
       method: "POST",
@@ -65,6 +70,16 @@ if (!SpeechRecognition) {
       ["open naukri", "open:naukri"], ["open my naukri profile", "open:naukri"],
       ["open youtube", "open:youtube"], ["open file explorer", "open:file explorer"]
     ];
+    if (command.includes("deactivate") || command === "stop jarvis") {
+      if (window.confirm("Deactivate Jarvis voice assistant? The dashboard will remain open.")) sendControl("deactivate");
+      else setResponse("Deactivation cancelled.");
+      return;
+    }
+    if (command === "exit" || command.includes("exit jarvis") || command.includes("shut down jarvis")) {
+      if (window.confirm("Exit Jarvis and close its dashboard server?")) sendControl("exit");
+      else setResponse("Exit cancelled.");
+      return;
+    }
     const match = aliases.find(([phrase]) => command.includes(phrase));
     if (match) runAction(match[1]);
     else setResponse('Command heard, but it is not enabled yet: "' + command + '".');
@@ -72,6 +87,15 @@ if (!SpeechRecognition) {
   voiceButton.addEventListener("click", () => {
     try { recognition.start(); } catch { setResponse("Voice recognition is already active."); }
   });
+}
+
+async function sendControl(command) {
+  setResponse("Sending " + command + " request...");
+  try {
+    const res = await fetch("/api/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command }) });
+    const data = await res.json();
+    setResponse(data.message || "Control request sent.");
+  } catch { setResponse("Could not reach Jarvis control bridge."); }
 }
 
 function tickClock() {

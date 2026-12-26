@@ -5,3 +5,13 @@
 .agent-workspace{margin-top:28px}.chat-log{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow:auto;padding:16px;border:1px solid rgba(89,206,255,.18);border-radius:16px;background:rgba(4,14,30,.72)}
 .chat-message{max-width:88%;padding:12px 15px;border:1px solid rgba(89,206,255,.2);border-radius:12px;background:rgba(20,53,79,.45)}.chat-message p{margin:7px 0 0;line-height:1.5;color:#d4e8f5;white-space:pre-wrap;overflow-wrap:anywhere}.chat-message b{font-size:10px;letter-spacing:2px;color:#69d9ff}.user-message{align-self:flex-end;background:rgba(24,83,111,.45)}
 .chat-form{display:flex;gap:10px;margin-top:12px}.chat-form input{flex:1;min-width:0;padding:14px 16px;color:#e8f8ff;background:#071526;border:1px solid rgba(89,206,255,.3);border-radius:10px;outline:none}.chat-form button,.approval-controls button{padding:12px 16px;color:#03101b;background:#65d8ff;border:0;border-radius:9px;font-weight:700;cursor:pointer}.approval-controls{display:flex;gap:10px;margin-top:14px}.approval-controls button:last-child{color:#cce5f2;background:#183047}.approval-controls button:disabled{opacity:.5;cursor:wait}.chat-message ul{color:#c8e7f7;line-height:1.6;overflow-wrap:anywhere}
+
+.connection-panel{border:1px solid var(--line);background:var(--panel);padding:22px;margin:20px 0 28px;backdrop-filter:blur(12px)}
+.connection-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.connection-fields label{display:flex;flex-direction:column;gap:7px;color:#9abbd0;font:11px Orbitron;letter-spacing:1px}
+.connection-fields input{min-width:0;padding:13px 14px;color:#e8f8ff;background:#071526;border:1px solid rgba(89,206,255,.3);border-radius:7px;font:14px Rajdhani;letter-spacing:0}
+.connection-actions{display:flex;gap:10px;align-items:end}
+.connection-actions button{padding:13px 16px;color:#03101b;background:#65d8ff;border:0;border-radius:7px;font:600 11px Orbitron;letter-spacing:1px;cursor:pointer}
+.connection-actions button:last-child{color:#cce5f2;background:#183047}
+button:disabled{opacity:.4;cursor:not-allowed!important;filter:none!important;transform:none!important}
+@media(max-width:760px){.connection-fields{grid-template-columns:1fr}.connection-actions{align-items:stretch}.connection-actions button{flex:1}}

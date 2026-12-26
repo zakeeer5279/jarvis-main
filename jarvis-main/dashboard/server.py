@@ -13,6 +13,7 @@ import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+from hmac import compare_digest
 
 import psutil
 import sys
@@ -26,6 +27,9 @@ PENDING_ACTIONS = {}
 PENDING_LOCK = threading.Lock()
 HOST = "127.0.0.1"
 PORT = int(os.getenv("JARVIS_DASHBOARD_PORT", "8765"))
+REMOTE_TOKEN = os.getenv("JARVIS_REMOTE_TOKEN", "").strip()
+ALLOWED_ORIGINS = {x.strip().rstrip("/") for x in os.getenv("JARVIS_ALLOWED_ORIGINS", "https://jarvis-command-center-mocha-seven.vercel.app").split(",") if x.strip()}
+LOCAL_ORIGINS = {"http://127.0.0.1:8765", "http://localhost:8765"}
 CONTROL_FILE = ROOT.parent / "data" / "dashboard_control.txt"
 HTTP_SERVER = None
 
@@ -56,11 +60,36 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
+    def _cors_headers(self):
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin in ALLOWED_ORIGINS or origin in LOCAL_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+
+    def _authorized(self):
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin in LOCAL_ORIGINS:
+            return True
+        supplied = self.headers.get("Authorization", "")
+        return bool(REMOTE_TOKEN) and compare_digest(supplied, "Bearer " + REMOTE_TOKEN)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors_headers()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self):
         path = urlparse(self.path).path
+        if path.startswith("/api/") and not self._authorized():
+            self._json(401, {"ok": False, "message": "Remote access is not authorized."})
+            return
         if path == "/api/status":
             battery = psutil.sensors_battery()
             self._json(200, {
@@ -79,6 +108,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         global HTTP_SERVER
         endpoint = urlparse(self.path).path
+        if endpoint.startswith("/api/") and not self._authorized():
+            self._json(401, {"ok": False, "message": "Remote access is not authorized."})
+            return
         if endpoint == "/api/chat":
             try:
                 length = int(self.headers.get("Content-Length", "0"))

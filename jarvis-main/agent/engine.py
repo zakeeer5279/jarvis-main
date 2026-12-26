@@ -33,7 +33,7 @@ def plan_task(message,history=None):
  import json, re
  clean=" ".join(message.strip().lower().split())
  # Deterministic routing for common commands: these should not depend on an LLM deciding to call a tool.
- search_match=re.search(r"^(?:open google and )?(?:search(?: google)? for|google search for|find)\\s+(.+)$",clean)
+ search_match=re.search(r"^(?:open google and )?(?:search(?: google)? for|google search for|find)\s+(.+)$",clean)
  if search_match:
   query=search_match.group(1).strip()
   if query:return {"kind":"execute","reply":"Searching Google for "+query,"actions":[{"name":"search_web","arguments":{"query":query}}]}

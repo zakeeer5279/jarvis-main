@@ -36,6 +36,8 @@ function setConnected(connected, message) {
   voiceButton.disabled = !connected;
   document.querySelectorAll(".module").forEach((button) => { button.disabled = !connected; });
   agentStatus.textContent = connected ? "AGENT CONNECTED" : "NOT CONNECTED";
+  $("assistantValue").textContent = connected ? "ONLINE" : "OFFLINE";
+  $("assistantStatus").textContent = connected ? "Secure bridge active" : "Secure bridge not configured";
   connection.textContent = connected ? "PRIVATE DESKTOP AGENT CONNECTED" : "PUBLIC DASHBOARD ONLINE • DESKTOP AGENT OFFLINE";
   voiceLabel.textContent = connected ? "START VOICE CONTROL" : "VOICE DISCONNECTED";
   if (message) connectionHelp.textContent = message;
@@ -71,10 +73,19 @@ async function api(path, body) {
   if (!result.ok || data.ok === false) throw new Error(data.message || "Agent request failed (" + result.status + ").");
   return data;
 }
+function renderMetrics(data) {
+  const values = [[ "cpuValue", "cpuMeter", data.cpu ], [ "memoryValue", "memoryMeter", data.memory ], [ "batteryValue", "batteryMeter", data.battery ]];
+  for (const [valueId, meterId, raw] of values) {
+    const value = raw === null || raw === undefined ? null : Math.max(0, Math.min(100, Number(raw)));
+    $(valueId).textContent = value === null || Number.isNaN(value) ? "N/A" : Math.round(value) + "%";
+    $(meterId).style.width = value === null || Number.isNaN(value) ? "0%" : value + "%";
+  }
+}
 async function checkAgent() {
   if (!agentBase || !agentToken) return false;
   try {
-    await api("/api/status");
+    const status = await api("/api/status");
+    renderMetrics(status);
     setConnected(true, "Secure connection verified. Commands run on your Windows PC.");
     return true;
   } catch (error) {
@@ -82,6 +93,7 @@ async function checkAgent() {
     return false;
   }
 }
+setInterval(() => { if (agentBase && agentToken) checkAgent(); }, 15000);
 connectButton.addEventListener("click", async () => {
   agentBase = normalizeBase(agentUrlInput.value);
   agentToken = agentTokenInput.value.trim();

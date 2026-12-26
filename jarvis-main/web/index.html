@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b16">
+  <title>J.A.R.V.I.S. | Command Interface</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="stars"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">J</span><span>J.A.R.V.I.S.<small>PERSONAL AI SYSTEM</small></span></a>
+      <div class="top-status"><i class="pulse"></i><span id="connection">PUBLIC DASHBOARD ONLINE</span><span class="clock" id="clock">--:--:--</span></div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">PERSONAL COMMAND CENTER <span>•</span> PUBLIC DASHBOARD</p>
+        <h1>Hello, Zakeer.<br><em>What can I do for you?</em></h1>
+        <p class="subcopy">Your desktop, workflows and digital workspace — connected through one intelligent interface.</p>
+        <div class="voice-row">
+          <button class="voice-button" id="voiceButton" aria-label="Start voice command"><span class="mic">◉</span><span id="voiceLabel">VOICE LISTENING</span></button>
+          <span class="voice-hint" id="voiceHint">Voice control activates after your private desktop agent is securely connected.</span>
+        </div>
+        <div class="command-line"><span>JARVIS</span><p id="response">Public dashboard is online. Your Windows agent remains private and is not connected yet.</p></div>
+      </div>
+
+      <div class="orb-stage" aria-label="Animated holographic Jarvis core">
+        <div class="orb-label">NEURAL CORE <span>ONLINE</span></div>
+        <div class="orb">
+          <div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-ring ring-c"></div>
+          <div class="orb-grid"></div><div class="orb-center"><div class="core-light"></div><span>J</span></div>
+          <div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div>
+        </div>
+        <div class="orb-caption">J.A.R.V.I.S. <span>•</span> READY</div>
+      </div>
+    </section>
+
+    <section class="workspace" style="margin-top:12px"><div class="command-line"><span>SECURE CONNECTION</span><p>This is the public Jarvis dashboard preview. Desktop commands, microphone control, and live PC metrics remain disabled until the authenticated Windows-agent connection is configured. Your PC is not exposed to the public internet.</p></div></section>\n    <section class="metrics">
+      <article class="metric"><div class="metric-head">PROCESSOR <span>CPU</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
+      <article class="metric"><div class="metric-head">MEMORY <span>RAM</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
+      <article class="metric"><div class="metric-head">POWER <span>BATTERY</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
+      <article class="metric"><div class="metric-head">ASSISTANT <span>CORE</span></div><strong class="online">OFFLINE</strong><div class="status-line">Secure bridge not configured</div><small>Windows agent stays on your PC</small></article>
+    </section>
+
+    <section class="workspace">
+      <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Command modules</h2></div><span class="section-note">AVAILABLE AFTER CONNECTION</span></div>
+      <div class="modules">
+        <button class="module" type="button" disabled data-action="open:chrome"><span class="module-icon">◫</span><b>Chrome</b><small>Launch browser</small><span class="arrow">↗</span></button>
+        <button class="module" type="button" disabled data-action="open:vs code"><span class="module-icon">⌘</span><b>VS Code</b><small>Development workspace</small><span class="arrow">↗</span></button>
+        <button class="module" type="button" disabled data-action="open:linkedin"><span class="module-icon">in</span><b>LinkedIn</b><small>Professional network</small><span class="arrow">↗</span></button>
+        <button class="module" type="button" disabled data-action="open:naukri"><span class="module-icon">N</span><b>Naukri profile</b><small>Open your profile</small><span class="arrow">↗</span></button>
+        <button class="module" type="button" disabled data-action="open:youtube"><span class="module-icon">▷</span><b>YouTube</b><small>Open video platform</small><span class="arrow">↗</span></button>
+        <button class="module" type="button" disabled data-action="open:file explorer"><span class="module-icon">▱</span><b>File Explorer</b><small>Browse local files</small><span class="arrow">↗</span></button>
+      </div>
+    </section>
+
+
+    <section class="workspace agent-workspace">
+      <div class="section-heading"><div><p class="eyebrow">LOCAL AI AGENT</p><h2>Talk to Jarvis</h2></div><span class="section-note">OLLAMA • SAFE TASK EXECUTION</span></div>
+      <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message jarvis-message"><b>JARVIS</b><p>Secure desktop connection is the next setup step. The public site cannot run commands on your PC yet.</p></div></div>
+      <form class="chat-form" onsubmit="return false"><input disabled placeholder="Connect your private desktop agent to enable commands..." maxlength="2000"><button type="button" disabled>OFFLINE</button></form>
+      <p class="voice-hint">The local Ollama model and Windows automation remain on your computer. Sensitive actions will continue to require your approval.</p>
+    </section>
+
+    <footer><span>J.A.R.V.I.S. LOCAL CONTROL INTERFACE</span><span>PRIVATE BY DESIGN <i class="pulse"></i></span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

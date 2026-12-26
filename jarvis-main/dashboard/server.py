@@ -15,6 +15,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import psutil
+import sys
+import threading
+sys.path.insert(0, str(ROOT.parent))
+from agent.engine import plan_task, execute_action
+
+PENDING_ACTIONS = {}
+PENDING_LOCK = threading.Lock()
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -72,6 +79,51 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         global HTTP_SERVER
         endpoint = urlparse(self.path).path
+        if endpoint == "/api/chat":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                data = json.loads(self.rfile.read(length) or b"{}")
+                message = str(data.get("message", "")).strip()
+            except (ValueError, json.JSONDecodeError):
+                self._json(400, {"ok": False, "message": "Invalid request"})
+                return
+            if not message or len(message) > 2000:
+                self._json(400, {"ok": False, "message": "Enter a message up to 2,000 characters."})
+                return
+            result = plan_task(message)
+            if result.get("kind") == "approval_required":
+                request_id = str(__import__("uuid").uuid4())
+                with PENDING_LOCK:
+                    PENDING_ACTIONS[request_id] = result.get("actions", [])
+                self._json(200, {"ok": True, "kind": "approval_required", "request_id": request_id, "reply": result.get("reply"), "actions": result.get("actions", [])})
+            else:
+                self._json(200, {"ok": True, **result})
+            return
+        if endpoint == "/api/approve":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                data = json.loads(self.rfile.read(length) or b"{}")
+                request_id = str(data.get("request_id", ""))
+                approved = data.get("approved") is True
+            except (ValueError, json.JSONDecodeError):
+                self._json(400, {"ok": False, "message": "Invalid approval request"})
+                return
+            with PENDING_LOCK:
+                actions = PENDING_ACTIONS.pop(request_id, None)
+            if actions is None:
+                self._json(404, {"ok": False, "message": "This approval has expired or was already used."})
+                return
+            if not approved:
+                self._json(200, {"ok": True, "message": "Cancelled. No action was taken."})
+                return
+            outcomes = []
+            for action in actions:
+                try:
+                    outcomes.append(execute_action(action))
+                except Exception as exc:
+                    outcomes.append("Action failed: " + str(exc))
+            self._json(200, {"ok": True, "message": "Approved task results: " + " ".join(outcomes)})
+            return
         if endpoint == "/api/control":
             try:
                 length = int(self.headers.get("Content-Length", "0"))

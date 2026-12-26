@@ -49,10 +49,10 @@
       <p class="voice-hint" id="connectionHelp">Your agent URL and token are saved only in this browser on this device.</p>
     </section>
     <section class="metrics">
-      <article class="metric"><div class="metric-head">PROCESSOR <span>CPU</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
-      <article class="metric"><div class="metric-head">MEMORY <span>RAM</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
-      <article class="metric"><div class="metric-head">POWER <span>BATTERY</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
-      <article class="metric"><div class="metric-head">ASSISTANT <span>CORE</span></div><strong class="online">OFFLINE</strong><div class="status-line">Secure bridge not configured</div><small>Windows agent stays on your PC</small></article>
+      <article class="metric"><div class="metric-head">PROCESSOR <span>CPU</span></div><strong id="cpuValue">PRIVATE</strong><div class="meter"><i id="cpuMeter" style="width:0"></i></div><small>CPU utilization</small></article>
+      <article class="metric"><div class="metric-head">MEMORY <span>RAM</span></div><strong id="memoryValue">PRIVATE</strong><div class="meter"><i id="memoryMeter" style="width:0"></i></div><small>Memory utilization</small></article>
+      <article class="metric"><div class="metric-head">POWER <span>BATTERY</span></div><strong id="batteryValue">PRIVATE</strong><div class="meter"><i id="batteryMeter" style="width:0"></i></div><small>Battery level (if available)</small></article>
+      <article class="metric"><div class="metric-head">ASSISTANT <span>CORE</span></div><strong class="online" id="assistantValue">OFFLINE</strong><div class="status-line" id="assistantStatus">Secure bridge not configured</div><small>Windows agent stays on your PC</small></article>
     </section>
 
     <section class="workspace">

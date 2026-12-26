@@ -113,16 +113,19 @@ if(!SpeechRecognition) {
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       stream.getTracks().forEach(track=>track.stop());
       voiceEnabled=true; startListening();
-      $("voiceHint").textContent="Microphone connected. Jarvis will keep listening until you ask it to pause.";
+      voiceButton.hidden=true;
+      $("voiceHint").textContent="Microphone connected. Jarvis is listening continuously. Say “stop listening” to pause.";
+      setResponse("Hello Zakeer. What can I do for you?");
     } catch {
       voiceEnabled=false;
-      $("voiceHint").textContent="Microphone access is needed. Allow it in browser settings and tap Resume voice.";
+      voiceButton.hidden=false;
+      $("voiceLabel").textContent="ENABLE MICROPHONE";
+      $("voiceHint").textContent="Your browser needs one permission click. Select Enable Microphone once; Jarvis will then listen automatically.";
     }
   }
-  voiceButton.addEventListener("click",()=>{ if(voiceEnabled){voiceEnabled=false;recognition.stop();} else enableVoice(); });
+  voiceButton.addEventListener("click",()=>{ if(!voiceEnabled) enableVoice(); });
   // Browsers may require a permission prompt or a user gesture before microphone activation.
   enableVoice();
 }
 function tickClock(){$("clock").textContent=new Date().toLocaleTimeString("en-IN",{hour12:false});}
 tickClock();setInterval(tickClock,1000);refreshStatus();setInterval(refreshStatus,3000);
-setTimeout(()=>{setResponse("Hello Zakeer. I'm Jarvis. What would you like me to do?");},500);

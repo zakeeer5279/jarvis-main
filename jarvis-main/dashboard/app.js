@@ -1,8 +1,24 @@
 const $ = (id) => document.getElementById(id);
 const response = $("response");
 const connection = $("connection");
-function setResponse(message) { response.textContent = message; }
+let recognition = null;
+let listening = false;
+let voiceEnabled = false;
+let speaking = false;
+let restartTimer = null;
 
+function setResponse(message) {
+  response.textContent = message;
+  if (voiceEnabled && "speechSynthesis" in window && message) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.lang = "en-IN";
+    speaking = true;
+    utterance.onend = () => { speaking = false; };
+    utterance.onerror = () => { speaking = false; };
+    window.speechSynthesis.speak(utterance);
+  }
+}
 async function refreshStatus() {
   try {
     const res = await fetch("/api/status", {cache:"no-store"});
@@ -24,11 +40,12 @@ function addMessage(who,text) {
 }
 async function submitTask(message) {
   if(!message.trim()) return;
-  addMessage("YOU",message); $("chatInput").value=""; setResponse("Jarvis is thinking...");
-  const pending=addMessage("JARVIS","Thinking through your request...");
+  addMessage("YOU",message); $("chatInput").value=""; response.textContent="Jarvis is working...";
+  const pending=addMessage("JARVIS","Understanding your request...");
   try {
     const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
-    const data=await res.json(); pending.querySelector("p").textContent=data.reply||data.message||"No response.";
+    const data=await res.json();
+    pending.querySelector("p").textContent=data.reply||data.message||"No response.";
     if(data.kind==="approval_required") {
       const list=document.createElement("ul");
       for(const action of data.actions||[]) { const li=document.createElement("li"); li.textContent=action.name.replaceAll("_"," ")+": "+JSON.stringify(action.arguments); list.append(li); }
@@ -40,7 +57,7 @@ async function submitTask(message) {
       no.addEventListener("click",()=>approve(data.request_id,false,controls));
       controls.append(yes,no); pending.append(controls);
     }
-    setResponse(data.kind==="approval_required"?"Waiting for your permission.":data.reply||data.message||"Ready.");
+    setResponse(data.reply||data.message||"Task finished.");
   } catch { pending.querySelector("p").textContent="Could not reach the local Jarvis agent."; setResponse("Agent connection failed."); }
 }
 async function approve(requestId,approved,controls) {
@@ -53,16 +70,59 @@ async function approve(requestId,approved,controls) {
 }
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();submitTask($("chatInput").value);});
 document.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>submitTask(button.dataset.action.replace("open:","Open "))));
+
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const voiceButton=$("voiceButton");
-if(!SpeechRecognition){voiceButton.disabled=true;$("voiceLabel").textContent="VOICE NOT SUPPORTED";$("voiceHint").textContent="Use Chrome or Edge for browser voice recognition.";}
-else {
- const recognition=new SpeechRecognition(); recognition.lang="en-IN"; recognition.interimResults=false; recognition.maxAlternatives=1;
- recognition.onstart=()=>{$("voiceLabel").textContent="LISTENING...";};
- recognition.onend=()=>{$("voiceLabel").textContent="ACTIVATE VOICE";};
- recognition.onerror=e=>setResponse("Voice input error: "+e.error);
- recognition.onresult=e=>{const command=e.results[0][0].transcript.trim(); $("chatInput").value=command; submitTask(command);};
- voiceButton.addEventListener("click",()=>{try{recognition.start();}catch{setResponse("Voice recognition is already active.");}});
+function updateVoiceUI(active) {
+  listening=active;
+  $("voiceLabel").textContent=active?"JARVIS IS LISTENING":"VOICE PAUSED";
+  $("voiceHint").textContent=active?"Speak naturally. Say “stop listening” to pause.":"Allow microphone access or use the voice control to resume.";
+  voiceButton.classList.toggle("listening",active);
+}
+function startListening() {
+  if(!recognition || !voiceEnabled || listening) return;
+  try { recognition.start(); } catch { /* recognition may already be starting */ }
+}
+if(!SpeechRecognition) {
+  voiceButton.disabled=true; $("voiceLabel").textContent="VOICE NOT SUPPORTED";
+  $("voiceHint").textContent="Use a current Chrome or Edge browser. You can still type commands.";
+} else {
+  recognition=new SpeechRecognition();
+  recognition.lang="en-IN"; recognition.interimResults=false; recognition.maxAlternatives=1; recognition.continuous=true;
+  recognition.onstart=()=>updateVoiceUI(true);
+  recognition.onend=()=>{updateVoiceUI(false); if(voiceEnabled) restartTimer=setTimeout(startListening,900);};
+  recognition.onerror=e=>{
+    if(e.error==="not-allowed" || e.error==="service-not-allowed") {
+      voiceEnabled=false; updateVoiceUI(false);
+      $("voiceHint").textContent="Microphone permission is blocked. Allow it in the browser address-bar settings, then tap Resume voice.";
+    }
+  };
+  recognition.onresult=e=>{
+    const result=e.results[e.results.length-1];
+    if(!result.isFinal) return;
+    const command=result[0].transcript.trim();
+    if(!command) return;
+    if(/^(stop listening|pause listening|sleep jarvis)$/i.test(command)) {
+      voiceEnabled=false; recognition.stop(); setResponse("Voice listening paused."); return;
+    }
+    if(/^(resume listening|wake up jarvis|jarvis listen)$/i.test(command)) { voiceEnabled=true; startListening(); setResponse("I'm listening."); return; }
+    submitTask(command);
+  };
+  async function enableVoice() {
+    try {
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(track=>track.stop());
+      voiceEnabled=true; startListening();
+      $("voiceHint").textContent="Microphone connected. Jarvis will keep listening until you ask it to pause.";
+    } catch {
+      voiceEnabled=false;
+      $("voiceHint").textContent="Microphone access is needed. Allow it in browser settings and tap Resume voice.";
+    }
+  }
+  voiceButton.addEventListener("click",()=>{ if(voiceEnabled){voiceEnabled=false;recognition.stop();} else enableVoice(); });
+  // Browsers may require a permission prompt or a user gesture before microphone activation.
+  enableVoice();
 }
 function tickClock(){$("clock").textContent=new Date().toLocaleTimeString("en-IN",{hour12:false});}
 tickClock();setInterval(tickClock,1000);refreshStatus();setInterval(refreshStatus,3000);
+setTimeout(()=>{setResponse("Hello Zakeer. I'm Jarvis. What would you like me to do?");},500);

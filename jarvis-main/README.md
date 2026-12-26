@@ -78,6 +78,20 @@ Jarvis is a Python-based desktop assistant for Windows. It accepts voice command
 
 Press `Ctrl+C` to stop the assistant.
 
+## Start the local dashboard (Windows)
+
+After installing the requirements and setting up Ollama with a local model, double-click `Start-Jarvis-Dashboard.bat` in this folder. It starts the dashboard server and opens the local interface at:
+
+```text
+http://127.0.0.1:8765
+```
+
+You can also start it manually from this folder with `python dashboard/server.py`. Keep the launcher window open while using Jarvis; close it with Ctrl+C when finished.
+
+The dashboard asks the browser for microphone permission. Browsers require permission before a site can use the microphone, and some browser versions require a user gesture to start listening or play speech. If automatic microphone startup is blocked, click **Enable Microphone** once. After access is granted, Jarvis keeps listening until you say "stop listening". Use a current Chrome or Edge browser.
+
+Common navigation and Google search commands are handled directly by the local command router. Other AI-planned commands require Ollama to be running with a model installed. Sensitive actions such as publishing, sending, purchases, and deleting should remain approval-gated.
+
 ## Project structure
 
 ```text

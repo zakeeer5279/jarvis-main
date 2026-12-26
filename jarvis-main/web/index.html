@@ -21,10 +21,10 @@
         <h1>Hello, Zakeer.<br><em>What can I do for you?</em></h1>
         <p class="subcopy">Your desktop, workflows and digital workspace — connected through one intelligent interface.</p>
         <div class="voice-row">
-          <button class="voice-button" id="voiceButton" type="button" disabled aria-label="Voice unavailable in public preview"><span class="mic">◉</span><span id="voiceLabel">VOICE OFFLINE</span></button>
+          <button class="voice-button" id="voiceButton" type="button" aria-label="Start voice control"><span class="mic">◉</span><span id="voiceLabel">VOICE DISCONNECTED</span></button>
           <span class="voice-hint" id="voiceHint">Voice control activates after your private desktop agent is securely connected.</span>
         </div>
-        <div class="command-line"><span>JARVIS</span><p id="response">Public dashboard is online. Your Windows agent remains private and is not connected yet.</p></div>
+        <div class="command-line"><span>JARVIS</span><p id="response">Connect your private Windows agent to enable commands.</p></div>
       </div>
 
       <div class="orb-stage" aria-label="Animated holographic Jarvis core">
@@ -38,7 +38,16 @@
       </div>
     </section>
 
-    <section class="workspace" style="margin-top:12px"><div class="command-line"><span>SECURE CONNECTION</span><p>This is the public Jarvis dashboard preview. Desktop commands, microphone control, and live PC metrics remain disabled until the authenticated Windows-agent connection is configured. Your PC is not exposed to the public internet.</p></div></section>
+    <section class="workspace connection-panel">
+      <div class="section-heading"><div><p class="eyebrow">PRIVATE LINK</p><h2>Connect your Windows agent</h2></div><span class="section-note" id="agentStatus">NOT CONNECTED</span></div>
+      <p class="voice-hint">Use your private Tailscale HTTPS address and the access token configured on your Windows PC. Do not share the token.</p>
+      <div class="connection-fields">
+        <label>Private agent URL<input id="agentUrl" type="url" placeholder="https://your-pc.your-tailnet.ts.net" autocomplete="url"></label>
+        <label>Access token<input id="agentToken" type="password" placeholder="Paste your Jarvis access token" autocomplete="off"></label>
+        <div class="connection-actions"><button id="connectButton" type="button">CONNECT AGENT</button><button id="disconnectButton" type="button">DISCONNECT</button></div>
+      </div>
+      <p class="voice-hint" id="connectionHelp">Your agent URL and token are saved only in this browser on this device.</p>
+    </section>
     <section class="metrics">
       <article class="metric"><div class="metric-head">PROCESSOR <span>CPU</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
       <article class="metric"><div class="metric-head">MEMORY <span>RAM</span></div><strong>PRIVATE</strong><div class="meter"><i style="width:0"></i></div><small>Available after secure connection</small></article>
@@ -49,7 +58,7 @@
     <section class="workspace">
       <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Command modules</h2></div><span class="section-note">AVAILABLE AFTER CONNECTION</span></div>
       <div class="modules">
-        <button class="module" type="button" disabled data-action="open:chrome"><span class="module-icon">◫</span><b>Chrome</b><small>Launch browser</small><span class="arrow">↗</span></button>
+        <button class="module" type="button" data-action="open:chrome"><span class="module-icon">◫</span><b>Chrome</b><small>Launch browser</small><span class="arrow">↗</span></button>
         <button class="module" type="button" disabled data-action="open:vs code"><span class="module-icon">⌘</span><b>VS Code</b><small>Development workspace</small><span class="arrow">↗</span></button>
         <button class="module" type="button" disabled data-action="open:linkedin"><span class="module-icon">in</span><b>LinkedIn</b><small>Professional network</small><span class="arrow">↗</span></button>
         <button class="module" type="button" disabled data-action="open:naukri"><span class="module-icon">N</span><b>Naukri profile</b><small>Open your profile</small><span class="arrow">↗</span></button>
@@ -62,7 +71,7 @@
     <section class="workspace agent-workspace">
       <div class="section-heading"><div><p class="eyebrow">LOCAL AI AGENT</p><h2>Talk to Jarvis</h2></div><span class="section-note">OLLAMA • SAFE TASK EXECUTION</span></div>
       <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message jarvis-message"><b>JARVIS</b><p>Secure desktop connection is the next setup step. The public site cannot run commands on your PC yet.</p></div></div>
-      <form class="chat-form" onsubmit="return false"><input disabled placeholder="Connect your private desktop agent to enable commands..." maxlength="2000"><button type="button" disabled>OFFLINE</button></form>
+      <form class="chat-form" onsubmit="return false"><input id="chatInput" placeholder="Connect your private desktop agent to enable commands..." maxlength="2000" disabled><button id="sendButton" type="submit" disabled>SEND</button></form>
       <p class="voice-hint">The local Ollama model and Windows automation remain on your computer. Sensitive actions will continue to require your approval.</p>
     </section>
 

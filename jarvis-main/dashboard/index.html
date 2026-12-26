@@ -18,13 +18,13 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">PERSONAL COMMAND CENTER <span>•</span> LOCAL INSTANCE</p>
-        <h1>Good evening.<br><em>How can I assist?</em></h1>
+        <h1>Hello, Zakeer.<br><em>What can I do for you?</em></h1>
         <p class="subcopy">Your desktop, workflows and digital workspace — connected through one intelligent interface.</p>
         <div class="voice-row">
-          <button class="voice-button" id="voiceButton" aria-label="Start voice command"><span class="mic">◉</span><span id="voiceLabel">ACTIVATE VOICE</span></button>
-          <span class="voice-hint" id="voiceHint">Voice control uses your browser microphone.</span>
+          <button class="voice-button" id="voiceButton" aria-label="Start voice command"><span class="mic">◉</span><span id="voiceLabel">VOICE LISTENING</span></button>
+          <span class="voice-hint" id="voiceHint">Jarvis listens after microphone permission is granted.</span>
         </div>
-        <div class="command-line"><span>JARVIS</span><p id="response">Core systems standing by. Select a command or activate voice.</p></div>
+        <div class="command-line"><span>JARVIS</span><p id="response">Jarvis is ready. Tell me what you need.</p></div>
       </div>
 
       <div class="orb-stage" aria-label="Animated holographic Jarvis core">
@@ -46,7 +46,7 @@
     </section>
 
     <section class="workspace">
-      <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Command modules</h2></div><span class="section-note">APPROVED ACTIONS ONLY</span></div>
+      <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Command modules</h2></div><span class="section-note">SAFE ACTIONS</span></div>
       <div class="modules">
         <button class="module" data-action="open:chrome"><span class="module-icon">◫</span><b>Chrome</b><small>Launch browser</small><span class="arrow">↗</span></button>
         <button class="module" data-action="open:vs code"><span class="module-icon">⌘</span><b>VS Code</b><small>Development workspace</small><span class="arrow">↗</span></button>
@@ -59,8 +59,8 @@
 
 
     <section class="workspace agent-workspace">
-      <div class="section-heading"><div><p class="eyebrow">LOCAL AI AGENT</p><h2>Talk to Jarvis</h2></div><span class="section-note">OLLAMA • APPROVAL REQUIRED</span></div>
-      <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message jarvis-message"><b>JARVIS</b><p>Tell me what you want to do. I’ll make a plan and ask your permission before taking action.</p></div></div>
+      <div class="section-heading"><div><p class="eyebrow">LOCAL AI AGENT</p><h2>Talk to Jarvis</h2></div><span class="section-note">OLLAMA • SAFE TASK EXECUTION</span></div>
+      <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message jarvis-message"><b>JARVIS</b><p>Tell me what you want done. Routine searches and website navigation run directly; sensitive actions still need approval.</p></div></div>
       <form id="chatForm" class="chat-form"><input id="chatInput" autocomplete="off" placeholder="Ask Jarvis to do something..." maxlength="2000"><button type="submit">SEND ↗</button></form>
       <p class="voice-hint">Your requests are processed by your local Ollama model. Actions are limited to approved tools.</p>
     </section>

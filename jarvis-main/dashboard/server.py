@@ -96,6 +96,14 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 with PENDING_LOCK:
                     PENDING_ACTIONS[request_id] = result.get("actions", [])
                 self._json(200, {"ok": True, "kind": "approval_required", "request_id": request_id, "reply": result.get("reply"), "actions": result.get("actions", [])})
+            elif result.get("kind") == "execute":
+                outcomes = []
+                for action in result.get("actions", []):
+                    try:
+                        outcomes.append(execute_action(action))
+                    except Exception as exc:
+                        outcomes.append("Action failed: " + str(exc))
+                self._json(200, {"ok": True, "kind": "completed", "reply": " ".join(outcomes) or result.get("reply", "Done.")})
             else:
                 self._json(200, {"ok": True, **result})
             return

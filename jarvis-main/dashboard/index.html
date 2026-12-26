@@ -57,6 +57,14 @@
       </div>
     </section>
 
+
+    <section class="workspace agent-workspace">
+      <div class="section-heading"><div><p class="eyebrow">LOCAL AI AGENT</p><h2>Talk to Jarvis</h2></div><span class="section-note">OLLAMA • APPROVAL REQUIRED</span></div>
+      <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message jarvis-message"><b>JARVIS</b><p>Tell me what you want to do. I’ll make a plan and ask your permission before taking action.</p></div></div>
+      <form id="chatForm" class="chat-form"><input id="chatInput" autocomplete="off" placeholder="Ask Jarvis to do something..." maxlength="2000"><button type="submit">SEND ↗</button></form>
+      <p class="voice-hint">Your requests are processed by your local Ollama model. Actions are limited to approved tools.</p>
+    </section>
+
     <footer><span>J.A.R.V.I.S. LOCAL CONTROL INTERFACE</span><span>PRIVATE BY DESIGN <i class="pulse"></i></span></footer>
   </main>
   <script src="/app.js"></script>

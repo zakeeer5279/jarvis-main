@@ -17,13 +17,13 @@ from urllib.parse import urlparse
 import psutil
 import sys
 import threading
+
+ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 from agent.engine import plan_task, execute_action
 
 PENDING_ACTIONS = {}
 PENDING_LOCK = threading.Lock()
-
-ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORT = int(os.getenv("JARVIS_DASHBOARD_PORT", "8765"))
 CONTROL_FILE = ROOT.parent / "data" / "dashboard_control.txt"

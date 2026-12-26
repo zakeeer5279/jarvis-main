@@ -30,7 +30,18 @@ def _model_name():
  if not models:raise RuntimeError("No Ollama model installed. Run ollama pull llama3.2.")
  return models[0]["name"]
 def plan_task(message,history=None):
- import json
+ import json, re
+ clean=" ".join(message.strip().lower().split())
+ # Deterministic routing for common commands: these should not depend on an LLM deciding to call a tool.
+ search_match=re.search(r"^(?:open google and )?(?:search(?: google)? for|google search for|find)\\s+(.+)$",clean)
+ if search_match:
+  query=search_match.group(1).strip()
+  if query:return {"kind":"execute","reply":"Searching Google for "+query,"actions":[{"name":"search_web","arguments":{"query":query}}]}
+ site_aliases={"google":"google","chrome":"chrome","youtube":"youtube","linkedin":"linkedin","my linkedin profile":"linkedin profile","linkedin profile":"linkedin profile","naukri":"naukri","naukri profile":"naukri","my naukri profile":"naukri","gmail":"gmail","github":"github"}
+ for phrase,site in sorted(site_aliases.items(),key=lambda item:len(item[0]),reverse=True):
+  if clean in {f"open {phrase}",f"launch {phrase}",f"go to {phrase}"}:
+   if site=="chrome":return {"kind":"execute","reply":"Opening Chrome.","actions":[{"name":"open_app","arguments":{"app":"chrome"}}]}
+   return {"kind":"execute","reply":"Opening "+site+".","actions":[{"name":"open_website","arguments":{"site":site}}]}
  messages=[{"role":"system","content":SYSTEM_PROMPT},*(history or [])[-12:],{"role":"user","content":message}]
  try:
   r=requests.post(f"{OLLAMA_URL}/api/chat",json={"model":_model_name(),"messages":messages,"tools":TOOLS,"stream":False},timeout=120)

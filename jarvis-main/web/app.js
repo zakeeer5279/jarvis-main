@@ -237,3 +237,76 @@ if (savedUrl && savedToken) {
 } else {
   setConnected(false);
 }
+
+/* Unified mode selector and frontend-only task preview. */
+(function initUnifiedJarvisUI(){
+  const modeButtons=[...document.querySelectorAll("[data-mode]")];
+  const personalPanel=document.getElementById("personalPanel");
+  const enterprisePanel=document.getElementById("enterprisePanel");
+  const personalCapabilities=document.getElementById("personalCapabilities");
+  const enterpriseCapabilities=document.getElementById("enterpriseCapabilities");
+  const enterpriseUpload=document.getElementById("enterpriseUpload");
+  const modeNotice=document.getElementById("modeNotice");
+  const workspaceTitle=document.getElementById("workspaceTitle");
+  const workspaceTag=document.getElementById("workspaceTag");
+  const activeModeValue=document.getElementById("activeModeValue");
+  const taskList=document.getElementById("taskList");
+  const taskCount=document.getElementById("taskCount");
+  let selectedMode="personal";
+  let previewTasks=[];
+  function setMode(mode){
+    selectedMode=mode;
+    const enterprise=mode==="enterprise";
+    modeButtons.forEach(button=>{
+      const active=button.dataset.mode===mode;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+    personalPanel.classList.toggle("hidden",enterprise);
+    enterprisePanel.classList.toggle("hidden",!enterprise);
+    personalCapabilities.classList.toggle("hidden",enterprise);
+    enterpriseCapabilities.classList.toggle("hidden",!enterprise);
+    enterpriseUpload.classList.toggle("hidden",!enterprise);
+    workspaceTitle.textContent=enterprise?"Enterprise Analyst":"Personal Agent";
+    workspaceTag.textContent=enterprise?"ENTERPRISE MODE":"PERSONAL MODE";
+    activeModeValue.textContent=enterprise?"ENTERPRISE":"PERSONAL";
+    modeNotice.textContent=enterprise
+      ?"Enterprise mode selected. Company data tools will require organization login, approved storage and policy enforcement."
+      :"Personal mode selected. Browser and personal integrations will be available after backend setup and authorization.";
+  }
+  modeButtons.forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
+  document.querySelectorAll("[data-preview-action]").forEach(button=>button.addEventListener("click",()=>{
+    const label=button.dataset.previewAction;
+    addPreviewTask(label);
+  }));
+  function addPreviewTask(label){
+    const task={label,mode:selectedMode,state:"PREVIEW — NOT RUN"};
+    previewTasks.unshift(task);
+    taskCount.textContent=String(previewTasks.length).padStart(2,"0");
+    const row=document.createElement("div");
+    row.className="task-row";
+    const details=document.createElement("div");
+    const name=document.createElement("b");name.textContent=task.label;
+    const sub=document.createElement("small");sub.textContent=(task.mode==="enterprise"?"Enterprise Analyst":"Personal Agent")+" · Local UI preview";
+    details.append(name,sub);
+    const state=document.createElement("span");state.className="task-state";state.textContent=task.state;
+    row.append(details,state);
+    if(taskList.querySelector(".empty-state"))taskList.innerHTML="";
+    taskList.prepend(row);
+  }
+  const previewForm=document.getElementById("previewChatForm");
+  const previewInput=document.getElementById("previewChatInput");
+  previewForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    const value=previewInput.value.trim();
+    if(!value)return;
+    addPreviewTask(value);
+    previewInput.value="";
+    const note=document.createElement("p");
+    note.className="preview-disclaimer";
+    note.textContent="Task saved as a local preview only. Backend execution is not connected yet.";
+    previewForm.insertAdjacentElement("afterend",note);
+    window.setTimeout(()=>note.remove(),5000);
+  });
+  setMode("personal");
+})();

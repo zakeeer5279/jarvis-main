@@ -4,78 +4,118 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050b16">
-  <title>J.A.R.V.I.S. | Command Interface</title>
+  <meta name="description" content="J.A.R.V.I.S. — one intelligent platform for personal assistance and enterprise analytics.">
+  <title>J.A.R.V.I.S. | Unified Intelligence Platform</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="stars"></div>
-  <main class="shell">
+  <div class="stars" aria-hidden="true"></div>
+  <main class="shell unified-shell">
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">J</span><span>J.A.R.V.I.S.<small>PERSONAL AI SYSTEM</small></span></a>
-      <div class="top-status"><i class="pulse"></i><span id="connection">PUBLIC DASHBOARD ONLINE</span><span class="clock" id="clock">--:--:--</span></div>
+      <a class="brand" href="#overview" aria-label="JARVIS home"><span class="brand-mark">J</span><span>J.A.R.V.I.S.<small>UNIFIED INTELLIGENCE PLATFORM</small></span></a>
+      <div class="top-status"><i class="pulse"></i><span id="connection">INTERFACE PREVIEW</span><span class="clock" id="clock">--:--:--</span></div>
     </header>
 
-    <section class="hero">
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#overview">Overview</a>
+      <a class="nav-link" href="#workspace">Workspace</a>
+      <a class="nav-link" href="#activity">Activity</a>
+      <a class="nav-link" href="#security">Security</a>
+    </nav>
+
+    <section class="hero unified-hero" id="overview">
       <div class="hero-copy">
-        <p class="eyebrow">PERSONAL COMMAND CENTER <span>•</span> PUBLIC DASHBOARD</p>
-        <h1>Hello, Zakeer.<br><em>What can I do for you?</em></h1>
-        <p class="subcopy">Your desktop, workflows and digital workspace — connected through one intelligent interface.</p>
-        <div class="voice-row">
-          <button class="voice-button" id="voiceButton" type="button" aria-label="Start voice control"><span class="mic">◉</span><span id="voiceLabel">VOICE DISCONNECTED</span></button>
-          <span class="voice-hint" id="voiceHint">Voice control activates after your private desktop agent is securely connected.</span>
+        <p class="eyebrow">YOUR INTELLIGENCE, ONE PLATFORM <span>•</span> TWO MODES</p>
+        <h1>One Jarvis.<br><em>Many possibilities.</em></h1>
+        <p class="subcopy">A unified assistant for personal workflows and enterprise intelligence, governed by the permissions of the mode you choose.</p>
+        <div class="mode-switch" role="group" aria-label="Choose operating mode">
+          <button class="mode-button active" type="button" data-mode="personal" aria-pressed="true"><span>◉</span><b>PERSONAL AGENT</b><small>Web, productivity & automation</small></button>
+          <button class="mode-button" type="button" data-mode="enterprise" aria-pressed="false"><span>▦</span><b>ENTERPRISE ANALYST</b><small>Data, insights & reporting</small></button>
         </div>
-        <div class="command-line"><span>JARVIS</span><p id="response">Connect your private Windows agent to enable commands.</p></div>
+        <p class="mode-notice" id="modeNotice" aria-live="polite">Personal mode selected. Browser and personal integrations will be available after backend setup and authorization.</p>
+      </div>
+      <div class="orb-stage" aria-label="Animated holographic Jarvis core">
+        <div class="orb-label">SHARED NEURAL CORE <span>PREVIEW</span></div>
+        <div class="orb"><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-ring ring-c"></div><div class="orb-grid"></div><div class="orb-center"><div class="core-light"></div><span>J</span></div><div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div></div>
+        <div class="orb-caption">ONE ORCHESTRATOR <span>•</span> TWO MODES</div>
+      </div>
+    </section>
+
+    <section class="metrics unified-metrics" aria-label="Platform status">
+      <article class="metric"><div class="metric-head">PLATFORM <span>MODE</span></div><strong id="activeModeValue">PERSONAL</strong><small>Selected workspace</small></article>
+      <article class="metric"><div class="metric-head">AI ENGINE <span>MODEL</span></div><strong>CLOUD</strong><small>Provider setup pending</small></article>
+      <article class="metric"><div class="metric-head">TASKS <span>QUEUE</span></div><strong id="taskCount">00</strong><small>Frontend preview tasks</small></article>
+      <article class="metric"><div class="metric-head">SECURITY <span>POLICY</span></div><strong class="online">GUARDED</strong><small>Approval-first design</small></article>
+    </section>
+
+    <section class="workspace unified-workspace" id="workspace">
+      <div class="section-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="workspaceTitle">Personal Agent</h2></div><span class="section-note" id="workspaceTag">PERSONAL MODE</span></div>
+      <div class="workspace-grid">
+        <article class="feature-card primary-feature" id="personalPanel">
+          <div class="feature-icon">⌘</div><p class="eyebrow">PERSONAL ASSISTANT</p><h3>Get things moving.</h3>
+          <p>Research the web, review your professional profiles, compare job opportunities and organize personal workflows.</p>
+          <div class="feature-chips"><span>Web research</span><span>Profile review</span><span>Job discovery</span><span>Automations</span></div>
+          <button class="outline-action" type="button" data-preview-action="Personal Agent task">Create a task <span>↗</span></button>
+        </article>
+        <article class="feature-card primary-feature hidden" id="enterprisePanel">
+          <div class="feature-icon">▦</div><p class="eyebrow">ENTERPRISE INTELLIGENCE</p><h3>Turn data into decisions.</h3>
+          <p>Prepare datasets, inspect data quality, explore KPIs, discover trends and create evidence-backed management reports.</p>
+          <div class="feature-chips"><span>CSV / Excel</span><span>Data quality</span><span>SQL analysis</span><span>BI reports</span></div>
+          <button class="outline-action" type="button" data-preview-action="Enterprise analysis">Start an analysis <span>↗</span></button>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">◎</div><p class="eyebrow">SHARED INTELLIGENCE</p><h3>Talk to Jarvis.</h3>
+          <p>Use one conversation interface. The selected mode determines the permitted tools and data boundaries.</p>
+          <div class="chat-preview"><div class="chat-bubble">Hello. I’m J.A.R.V.I.S. What can I help you accomplish?</div><form class="chat-form" id="previewChatForm"><input id="previewChatInput" placeholder="Describe a task..." maxlength="500" aria-label="Describe a task"><button type="submit">PLAN</button></form><p class="preview-disclaimer">UI preview only — task execution will be connected in the backend phase.</p></div>
+        </article>
       </div>
 
-      <div class="orb-stage" aria-label="Animated holographic Jarvis core">
-        <div class="orb-label">NEURAL CORE <span>STANDBY</span></div>
-        <div class="orb">
-          <div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-ring ring-c"></div>
-          <div class="orb-grid"></div><div class="orb-center"><div class="core-light"></div><span>J</span></div>
-          <div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div>
-        </div>
-        <div class="orb-caption">J.A.R.V.I.S. <span>•</span> PUBLIC PREVIEW</div>
+      <div class="section-heading subsection-heading"><div><p class="eyebrow">TOOLS & CAPABILITIES</p><h2>Available modules</h2></div><span class="section-note">MODE-AWARE ACCESS</span></div>
+      <div class="capability-grid" id="personalCapabilities">
+        <article class="capability-card"><span>⌕</span><b>Web research</b><small>Search and summarize sources</small></article>
+        <article class="capability-card"><span>◎</span><b>Profile intelligence</b><small>Review LinkedIn and Naukri</small></article>
+        <article class="capability-card"><span>↗</span><b>Job discovery</b><small>Compare roles and requirements</small></article>
+        <article class="capability-card"><span>⟳</span><b>Workflow automation</b><small>Connect approved n8n workflows</small></article>
+      </div>
+      <div class="capability-grid hidden" id="enterpriseCapabilities">
+        <article class="capability-card"><span>⇧</span><b>Data ingestion</b><small>CSV and Excel source files</small></article>
+        <article class="capability-card"><span>✓</span><b>Data quality</b><small>Missing, duplicate and invalid values</small></article>
+        <article class="capability-card"><span>⌁</span><b>Analytics & SQL</b><small>KPIs, trends and segmentation</small></article>
+        <article class="capability-card"><span>▤</span><b>Reports & dashboards</b><small>Charts and exportable insights</small></article>
+      </div>
+      <div class="upload-preview hidden" id="enterpriseUpload">
+        <div><p class="eyebrow">DATA WORKBENCH</p><h3>Prepare a dataset</h3><p class="voice-hint">The upload pipeline will be connected during backend development. This preview does not transmit or store your file.</p></div>
+        <label class="file-picker">Choose CSV or Excel<input type="file" id="datasetPicker" accept=".csv,.xlsx,.xls" disabled><span id="datasetName">Upload will be enabled in the backend phase</span></label>
+      </div>
+    </section>
+
+    <section class="workspace" id="activity">
+      <div class="section-heading"><div><p class="eyebrow">CONTROL CENTER</p><h2>Tasks & approvals</h2></div><span class="section-note">FRONTEND PREVIEW</span></div>
+      <div class="control-grid">
+        <article class="control-card"><div class="control-card-head"><b>Recent activity</b><span class="status-pill">DEMO</span></div><div id="taskList" class="task-list"><div class="empty-state"><span>◷</span><b>No tasks yet</b><small>Your task history will appear here.</small></div></div></article>
+        <article class="control-card" id="security"><div class="control-card-head"><b>Approval center</b><span class="status-pill">PROTECTED</span></div><div class="empty-state"><span>✓</span><b>Nothing awaiting approval</b><small>Actions with external impact will require your explicit approval.</small></div><div class="security-note"><span>◇</span><p>Enterprise and Personal data remain separated by server-enforced policies.</p></div></article>
       </div>
     </section>
 
     <section class="workspace connection-panel">
-      <div class="section-heading"><div><p class="eyebrow">PRIVATE LINK</p><h2>Connect your Windows agent</h2></div><span class="section-note" id="agentStatus">NOT CONNECTED</span></div>
-      <p class="voice-hint">Use your private Tailscale HTTPS address and the access token configured on your Windows PC. Do not share the token.</p>
+      <div class="section-heading"><div><p class="eyebrow">DESKTOP COMPANION</p><h2>Connect your Windows agent</h2></div><span class="section-note" id="agentStatus">NOT CONNECTED</span></div>
+      <p class="voice-hint">Your existing Windows agent remains a separate local companion. Connect with your private Tailscale HTTPS address and token after the backend/bridge integration is verified.</p>
       <div class="connection-fields">
         <label>Private agent URL<input id="agentUrl" type="url" placeholder="https://your-pc.your-tailnet.ts.net" autocomplete="url"></label>
-        <label>Access token<input id="agentToken" type="password" placeholder="Paste your Jarvis access token" autocomplete="off"></label>
+        <label>Access token<input id="agentToken" type="password" placeholder="Private access token" autocomplete="off"></label>
         <div class="connection-actions"><button id="connectButton" type="button">CONNECT AGENT</button><button id="disconnectButton" type="button">DISCONNECT</button></div>
       </div>
-      <p class="voice-hint" id="connectionHelp">Your agent URL and token are saved only in this browser on this device.</p>
-    </section>
-    <section class="metrics">
-      <article class="metric"><div class="metric-head">PROCESSOR <span>CPU</span></div><strong id="cpuValue">PRIVATE</strong><div class="meter"><i id="cpuMeter" style="width:0"></i></div><small>CPU utilization</small></article>
-      <article class="metric"><div class="metric-head">MEMORY <span>RAM</span></div><strong id="memoryValue">PRIVATE</strong><div class="meter"><i id="memoryMeter" style="width:0"></i></div><small>Memory utilization</small></article>
-      <article class="metric"><div class="metric-head">POWER <span>BATTERY</span></div><strong id="batteryValue">PRIVATE</strong><div class="meter"><i id="batteryMeter" style="width:0"></i></div><small>Battery level (if available)</small></article>
-      <article class="metric"><div class="metric-head">ASSISTANT <span>CORE</span></div><strong class="online" id="assistantValue">OFFLINE</strong><div class="status-line" id="assistantStatus">Secure bridge not configured</div><small>Windows agent stays on your PC</small></article>
-    </section>
-
-    <section class="workspace">
-      <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Command modules</h2></div><span class="section-note">AVAILABLE AFTER CONNECTION</span></div>
-      <div class="modules">
-        <button class="module" type="button" data-action="open:chrome"><span class="module-icon">◫</span><b>Chrome</b><small>Launch browser</small><span class="arrow">↗</span></button>
-        <button class="module" type="button" disabled data-action="open:vs code"><span class="module-icon">⌘</span><b>VS Code</b><small>Development workspace</small><span class="arrow">↗</span></button>
-        <button class="module" type="button" disabled data-action="open:linkedin"><span class="module-icon">in</span><b>LinkedIn</b><small>Professional network</small><span class="arrow">↗</span></button>
-        <button class="module" type="button" disabled data-action="open:naukri"><span class="module-icon">N</span><b>Naukri profile</b><small>Open your profile</small><span class="arrow">↗</span></button>
-        <button class="module" type="button" disabled data-action="open:youtube"><span class="module-icon">▷</span><b>YouTube</b><small>Open video platform</small><span class="arrow">↗</span></button>
-        <button class="module" type="button" disabled data-action="open:file explorer"><span class="module-icon">▱</span><b>File Explorer</b><small>Browse local files</small><span class="arrow">↗</span></button>
+      <p class="voice-hint" id="connectionHelp">Existing local-agent integration retained for compatibility. Do not share your token.</p>
+      <div class="metrics compact-metrics">
+        <article class="metric"><div class="metric-head">PROCESSOR <span>CPU</span></div><strong id="cpuValue">PRIVATE</strong><div class="meter"><i id="cpuMeter" style="width:0"></i></div><small>CPU utilization</small></article>
+        <article class="metric"><div class="metric-head">MEMORY <span>RAM</span></div><strong id="memoryValue">PRIVATE</strong><div class="meter"><i id="memoryMeter" style="width:0"></i></div><small>Memory utilization</small></article>
+        <article class="metric"><div class="metric-head">POWER <span>BATTERY</span></div><strong id="batteryValue">PRIVATE</strong><div class="meter"><i id="batteryMeter" style="width:0"></i></div><small>Battery level</small></article>
+        <article class="metric"><div class="metric-head">ASSISTANT <span>CORE</span></div><strong class="online" id="assistantValue">OFFLINE</strong><div class="status-line" id="assistantStatus">Secure bridge not configured</div><small>Windows companion</small></article>
       </div>
+      <div class="desktop-actions"><button class="voice-button" id="voiceButton" type="button" disabled><span class="mic">◉</span><span id="voiceLabel">VOICE DISCONNECTED</span></button><span class="voice-hint" id="voiceHint">Voice activates after a secure agent connection.</span></div>
     </section>
 
-
-    <section class="workspace agent-workspace">
-      <div class="section-heading"><div><p class="eyebrow">LOCAL AI AGENT</p><h2>Talk to Jarvis</h2></div><span class="section-note">OLLAMA • SAFE TASK EXECUTION</span></div>
-      <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-message jarvis-message"><b>JARVIS</b><p>Secure desktop connection is the next setup step. The public site cannot run commands on your PC yet.</p></div></div>
-      <form class="chat-form" onsubmit="return false"><input id="chatInput" placeholder="Connect your private desktop agent to enable commands..." maxlength="2000" disabled><button id="sendButton" type="submit" disabled>SEND</button></form>
-      <p class="voice-hint">The local Ollama model and Windows automation remain on your computer. Sensitive actions will continue to require your approval.</p>
-    </section>
-
-    <footer><span>J.A.R.V.I.S. LOCAL CONTROL INTERFACE</span><span>PRIVATE BY DESIGN <i class="pulse"></i></span></footer>
+    <footer><span>J.A.R.V.I.S. UNIFIED INTELLIGENCE PLATFORM</span><span>ONE PLATFORM <i class="pulse"></i> TWO MODES</span></footer>
   </main>
   <script src="/app.js"></script>
 </body>

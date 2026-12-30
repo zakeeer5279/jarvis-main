@@ -1,239 +1,37 @@
-const $ = (id) => document.getElementById(id);
-const connection = $("connection");
-const clock = $("clock");
-const agentStatus = $("agentStatus");
-const chatInput = $("chatInput");
-const sendButton = $("sendButton");
-const voiceButton = $("voiceButton");
-const voiceLabel = $("voiceLabel");
-const responseLine = $("response");
-const chatLog = $("chatLog");
-const agentUrlInput = $("agentUrl");
-const agentTokenInput = $("agentToken");
-const connectButton = $("connectButton");
-const disconnectButton = $("disconnectButton");
-const connectionHelp = $("connectionHelp");
-const chatForm = document.querySelector(".chat-form");
-
-let agentBase = "";
-let agentToken = "";
-let recognition = null;
-let listening = false;
-let busy = false;
-
-function tick() {
-  clock.textContent = new Date().toLocaleTimeString("en-IN", { hour12: false });
-}
-tick();
-setInterval(tick, 1000);
-
-function normalizeBase(value) {
-  return value.trim().replace(/\/+$/, "");
-}
-function setConnected(connected, message) {
-  chatInput.disabled = !connected;
-  sendButton.disabled = !connected;
-  voiceButton.disabled = !connected;
-  document.querySelectorAll(".module").forEach((button) => { button.disabled = !connected; });
-  agentStatus.textContent = connected ? "AGENT CONNECTED" : "NOT CONNECTED";
-  $("assistantValue").textContent = connected ? "ONLINE" : "OFFLINE";
-  $("assistantStatus").textContent = connected ? "Secure bridge active" : "Secure bridge not configured";
-  connection.textContent = connected ? "PRIVATE DESKTOP AGENT CONNECTED" : "PUBLIC DASHBOARD ONLINE • DESKTOP AGENT OFFLINE";
-  voiceLabel.textContent = connected ? "START VOICE CONTROL" : "VOICE DISCONNECTED";
-  if (message) connectionHelp.textContent = message;
-}
-function addMessage(who, message, className) {
-  const wrapper = document.createElement("div");
-  wrapper.className = "chat-message " + (className || "");
-  const heading = document.createElement("b");
-  heading.textContent = who;
-  const paragraph = document.createElement("p");
-  paragraph.textContent = message;
-  wrapper.append(heading, paragraph);
-  chatLog.appendChild(wrapper);
-  chatLog.scrollTop = chatLog.scrollHeight;
-}
-function speak(message) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.lang = "en-IN";
-  window.speechSynthesis.speak(utterance);
-}
-async function api(path, body) {
-  if (!agentBase || !agentToken) throw new Error("Connect your private Windows agent first.");
-  const options = {
-    method: body ? "POST" : "GET",
-    headers: { "Authorization": "Bearer " + agentToken, "Content-Type": "application/json" },
-    cache: "no-store"
-  };
-  if (body) options.body = JSON.stringify(body);
-  const result = await fetch(agentBase + path, options);
-  const data = await result.json().catch(() => ({}));
-  if (!result.ok || data.ok === false) throw new Error(data.message || "Agent request failed (" + result.status + ").");
-  return data;
-}
-function renderMetrics(data) {
-  const values = [[ "cpuValue", "cpuMeter", data.cpu ], [ "memoryValue", "memoryMeter", data.memory ], [ "batteryValue", "batteryMeter", data.battery ]];
-  for (const [valueId, meterId, raw] of values) {
-    const value = raw === null || raw === undefined ? null : Math.max(0, Math.min(100, Number(raw)));
-    $(valueId).textContent = value === null || Number.isNaN(value) ? "N/A" : Math.round(value) + "%";
-    $(meterId).style.width = value === null || Number.isNaN(value) ? "0%" : value + "%";
-  }
-}
-async function checkAgent() {
-  if (!agentBase || !agentToken) return false;
-  try {
-    const status = await api("/api/status");
-    renderMetrics(status);
-    setConnected(true, "Secure connection verified. Commands run on your Windows PC.");
-    return true;
-  } catch (error) {
-    setConnected(false, error.message + " Check Tailscale, the Windows agent, and your token.");
-    return false;
-  }
-}
-setInterval(() => { if (agentBase && agentToken) checkAgent(); }, 15000);
-connectButton.addEventListener("click", async () => {
-  agentBase = normalizeBase(agentUrlInput.value);
-  agentToken = agentTokenInput.value.trim();
-  if (!agentBase.startsWith("https://") || !agentBase.endsWith(".ts.net")) {
-    connectionHelp.textContent = "Enter the HTTPS Tailscale address ending in .ts.net.";
-    return;
-  }
-  if (!agentToken) {
-    connectionHelp.textContent = "Enter the access token configured on your Windows PC.";
-    return;
-  }
-  connectButton.disabled = true;
-  connectionHelp.textContent = "Checking your private agent...";
-  const ok = await checkAgent();
-  if (ok) {
-    sessionStorage.setItem("jarvis_agent_url", agentBase);
-    sessionStorage.setItem("jarvis_agent_token", agentToken);
-    responseLine.textContent = "Your private Windows agent is connected. What would you like me to do?";
-    addMessage("JARVIS", "Secure desktop connection established. How can I help?");
-  }
-  connectButton.disabled = false;
-});
-disconnectButton.addEventListener("click", () => {
-  stopListening();
-  sessionStorage.removeItem("jarvis_agent_url");
-  sessionStorage.removeItem("jarvis_agent_token");
-  agentBase = "";
-  agentToken = "";
-  agentUrlInput.value = "";
-  agentTokenInput.value = "";
-  setConnected(false, "Disconnected. Your access token was cleared from this browser session.");
-  responseLine.textContent = "Your Windows agent is disconnected.";
-});
-function showApproval(data) {
-  addMessage("JARVIS", data.reply || "This action needs your approval.");
-  const controls = document.createElement("div");
-  controls.className = "approval-controls";
-  const approve = document.createElement("button");
-  approve.textContent = "APPROVE";
-  const reject = document.createElement("button");
-  reject.textContent = "CANCEL";
-  const finish = async (accepted) => {
-    approve.disabled = reject.disabled = true;
-    try {
-      const result = await api("/api/approve", { request_id: data.request_id, approved: accepted });
-      addMessage("JARVIS", result.message || (accepted ? "Approved task completed." : "Cancelled."));
-      speak(result.message || (accepted ? "Approved task completed." : "Cancelled."));
-    } catch (error) {
-      addMessage("JARVIS", error.message);
-    }
-  };
-  approve.addEventListener("click", () => finish(true));
-  reject.addEventListener("click", () => finish(false));
-  controls.append(approve, reject);
-  chatLog.appendChild(controls);
-}
-async function sendMessage(message) {
-  const text = (message || "").trim();
-  if (!text || busy) return;
-  busy = true;
-  addMessage("YOU", text, "user-message");
-  chatInput.value = "";
-  try {
-    const result = await api("/api/chat", { message: text });
-    const reply = result.reply || result.message || "Request completed.";
-    responseLine.textContent = reply;
-    if (result.kind === "approval_required") {
-      showApproval(result);
-    } else {
-      addMessage("JARVIS", reply);
-      speak(reply);
-    }
-  } catch (error) {
-    addMessage("JARVIS", error.message);
-    responseLine.textContent = error.message;
-  } finally {
-    busy = false;
-  }
-}
-chatForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  sendMessage(chatInput.value);
-});
-document.querySelectorAll(".module").forEach((button) => {
-  button.addEventListener("click", async () => {
-    const action = button.dataset.action;
-    try {
-      const result = await api("/api/action", { action });
-      addMessage("JARVIS", result.message || "Action sent to your PC.");
-      speak(result.message || "Action sent to your PC.");
-    } catch (error) {
-      addMessage("JARVIS", error.message);
-    }
-  });
-});
-function stopListening() {
-  listening = false;
-  if (recognition) recognition.stop();
-  voiceLabel.textContent = "START VOICE CONTROL";
-}
-function startListening() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    addMessage("JARVIS", "Voice recognition is not supported in this browser. Try the latest Chrome or Edge.");
-    return;
-  }
-  if (!recognition) {
-    recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
-    recognition.continuous = true;
-    recognition.interimResults = false;
-    recognition.onresult = (event) => {
-      const latest = event.results[event.results.length - 1];
-      if (latest && latest.isFinal) sendMessage(latest[0].transcript);
-    };
-    recognition.onerror = (event) => {
-      if (event.error !== "no-speech" && event.error !== "aborted") addMessage("JARVIS", "Microphone: " + event.error);
-    };
-    recognition.onend = () => {
-      if (listening) {
-        try { recognition.start(); } catch (_) {}
-      }
-    };
-  }
-  listening = true;
-  voiceLabel.textContent = "STOP LISTENING";
-  try { recognition.start(); } catch (_) {}
-}
-voiceButton.addEventListener("click", () => {
-  if (listening) stopListening();
-  else startListening();
-});
-const savedUrl = sessionStorage.getItem("jarvis_agent_url");
-const savedToken = sessionStorage.getItem("jarvis_agent_token");
-if (savedUrl && savedToken) {
-  agentUrlInput.value = savedUrl;
-  agentTokenInput.value = savedToken;
-  agentBase = normalizeBase(savedUrl);
-  agentToken = savedToken;
-  checkAgent();
-} else {
-  setConnected(false);
-}
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const state={mode:"personal",connected:false,base:"",token:"",pending:0,recognition:null,activity:[]};
+const views={assistant:$("assistantView"),enterprise:$("enterpriseView"),activity:$("activityView")};
+const dialog=$("connectionDialog");
+const apiUrl=path=>state.base.replace(/\/+$/,"")+path;
+const authHeaders=json=>({...((json)?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+state.token});
+function recordActivity(message){state.activity.unshift({time:new Date(),message});renderActivity();}
+function renderActivity(){const host=$("activityList");host.replaceChildren();if(!state.activity.length){const p=document.createElement("p");p.className="empty-activity";p.textContent="No activity recorded yet. Start a conversation with Jarvis.";host.append(p);return;}state.activity.forEach(item=>{const row=document.createElement("div");row.className="activity-entry";const time=document.createElement("time");time.textContent=item.time.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});const p=document.createElement("p");p.textContent=item.message;row.append(time,p);host.append(row);});}
+function setConnected(connected){state.connected=connected;["sidebarDot","topDot","chatDot"].forEach(id=>$(id).classList.toggle("online",connected));$("sidebarConnection").textContent=connected?"AGENT CONNECTED":"AGENT DISCONNECTED";$("topConnection").textContent=connected?"CONNECTED":"OFFLINE";$("chatStatus").textContent=connected?"SECURE LINK ACTIVE":"WAITING FOR CONNECTION";$("metricStatus").textContent=connected?"ONLINE":"OFFLINE";$("metricStatusNote").textContent=connected?"Windows agent responding":"Connect your Windows agent";$("sidebarEndpoint").textContent=connected?state.base:"Connect your private Jarvis agent to begin.";$("pythonValue").textContent=connected?"CONNECTED":"NOT CONNECTED";}
+async function refreshStatus(){if(!state.base||!state.token)return;try{const res=await fetch(apiUrl("/api/status"),{headers:authHeaders(),cache:"no-store"});const data=await res.json();if(!res.ok)throw new Error(data.message||"Connection rejected");setConnected(true);$("cpuValue").textContent=Math.round(data.cpu)+"%";$("memoryValue").textContent=Math.round(data.memory)+"%";$("cpuBar").style.width=Math.max(0,Math.min(100,Number(data.cpu)||0))+"%";$("memoryBar").style.width=Math.max(0,Math.min(100,Number(data.memory)||0))+"%";$("runtimeValue").textContent="Python "+String(data.python||"");$("batteryValue").textContent="Battery "+(data.battery===null?"N/A":data.battery+"%");}catch(error){setConnected(false);$("metricStatusNote").textContent=error.message;$("sidebarEndpoint").textContent=error.message;}}
+function showView(name){Object.entries(views).forEach(([key,node])=>node.classList.toggle("active-view",key===name));document.querySelectorAll(".side-link").forEach(button=>button.classList.toggle("active",button.dataset.view===name));$("pageTitle").textContent=({assistant:"COMMAND CENTER",enterprise:"ENTERPRISE ANALYST",activity:"ACTIVITY"})[name];$("sidebar").classList.remove("mobile-open");state.mode=name==="enterprise"?"enterprise":"personal";document.querySelectorAll(".mode-choice").forEach(button=>button.classList.toggle("selected",button.dataset.mode===state.mode));}
+document.querySelectorAll(".side-link").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+document.querySelectorAll(".mode-choice").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.mode==="enterprise"?"enterprise":"assistant")));
+$("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("mobile-open"));
+function openConnection(){$("agentUrl").value=state.base||sessionStorage.getItem("jarvis_agent_url")||"";$("agentToken").value=state.token||sessionStorage.getItem("jarvis_agent_token")||"";$("connectionError").textContent="";dialog.showModal();}
+$("openConnection").addEventListener("click",openConnection);$("settingsButton").addEventListener("click",openConnection);
+$("connectionForm").addEventListener("submit",async event=>{event.preventDefault();const base=$("agentUrl").value.trim().replace(/\/+$/,"");const token=$("agentToken").value.trim();if(!/^https?:\/\//i.test(base)){$("connectionError").textContent="Enter a valid http:// or https:// agent URL.";return;}if(!token){$("connectionError").textContent="Enter your private bearer token.";return;}$("connectButton").disabled=true;$("connectButton").textContent="Checking connection…";state.base=base;state.token=token;try{const response=await fetch(apiUrl("/api/status"),{headers:authHeaders(),cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.message||(response.status===401?"Token rejected. Verify it and try again.":"Agent connection failed."));sessionStorage.setItem("jarvis_agent_url",base);sessionStorage.setItem("jarvis_agent_token",token);setConnected(true);$("cpuValue").textContent=Math.round(data.cpu)+"%";$("memoryValue").textContent=Math.round(data.memory)+"%";$("cpuBar").style.width=(Number(data.cpu)||0)+"%";$("memoryBar").style.width=(Number(data.memory)||0)+"%";$("runtimeValue").textContent="Python "+String(data.python||"");$("batteryValue").textContent="Battery "+(data.battery===null?"N/A":data.battery+"%");dialog.close();recordActivity("Connected to Jarvis agent at "+base);if(!window.jarvisPoll){window.jarvisPoll=setInterval(refreshStatus,15000);}}catch(error){state.connected=false;$("connectionError").textContent=error.message;setConnected(false);}finally{$("connectButton").disabled=false;$("connectButton").innerHTML='Connect agent <span>↗</span>'; }});
+$("disconnectButton").addEventListener("click",()=>{sessionStorage.removeItem("jarvis_agent_url");sessionStorage.removeItem("jarvis_agent_token");state.base="";state.token="";setConnected(false);$("cpuValue").textContent="—";$("memoryValue").textContent="—";$("runtimeValue").textContent="—";$("batteryValue").textContent="Battery —";dialog.close();recordActivity("Disconnected from Jarvis agent.");});
+async function request(path,options={}){if(!state.connected)throw new Error("Connect your Jarvis agent first.");const response=await fetch(apiUrl(path),{...options,headers:{...authHeaders(Boolean(options.body)),...(options.headers||{})},cache:"no-store"});let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.message||(response.status===401?"Authentication failed. Check the private token.":"Agent returned HTTP "+response.status+"."));return data;}
+function addMessage(who,message){const empty=$("chatLog").querySelector(".empty-chat");if(empty)empty.remove();const node=document.createElement("div");node.className="chat-message "+(who==="YOU"?"user-message":"jarvis-message");const title=document.createElement("b");title.textContent=who;const p=document.createElement("p");p.textContent=message;node.append(title,p);$("chatLog").append(node);node.scrollIntoView({behavior:"smooth",block:"end"});return node;}
+function renderApprovals(count){state.pending=count;$("approvalCount").textContent=String(count);$("approvalEmpty").hidden=count>0;}
+async function submitTask(message){const clean=message.trim();if(!clean)return;if(!state.connected){openConnection();$("connectionError").textContent="Connect your Jarvis agent before sending a command.";return;}addMessage("YOU",clean);$("chatInput").value="";const pending=addMessage("JARVIS","Working on your request…");try{const data=await request("/api/chat",{method:"POST",body:JSON.stringify({message:clean})});pending.querySelector("p").textContent=data.reply||data.message||"Request completed.";if(data.kind==="approval_required"){const list=document.createElement("ul");(data.actions||[]).forEach(action=>{const li=document.createElement("li");li.textContent=String(action.name||"action").replaceAll("_"," ")+": "+JSON.stringify(action.arguments||{});list.append(li);});pending.append(list);const controls=document.createElement("div");controls.className="approval-controls";const yes=document.createElement("button");yes.textContent="APPROVE & RUN";const no=document.createElement("button");no.textContent="CANCEL";yes.addEventListener("click",()=>resolveApproval(data.request_id,true,controls));no.addEventListener("click",()=>resolveApproval(data.request_id,false,controls));controls.append(yes,no);pending.append(controls);renderApprovals(state.pending+1);}recordActivity("You: "+clean);recordActivity("Jarvis: "+(data.reply||data.message||"Task completed."));}catch(error){pending.querySelector("p").textContent=error.message;recordActivity("Request failed: "+error.message);}}
+async function resolveApproval(requestId,approved,controls){controls.querySelectorAll("button").forEach(button=>button.disabled=true);try{const data=await request("/api/approve",{method:"POST",body:JSON.stringify({request_id:requestId,approved})});const status=document.createElement("p");status.textContent=data.message||"Approval request completed.";controls.after(status);renderApprovals(Math.max(0,state.pending-1));recordActivity(status.textContent);}catch(error){const status=document.createElement("p");status.textContent=error.message;controls.after(status);controls.querySelectorAll("button").forEach(button=>button.disabled=false);}}
+$("chatForm").addEventListener("submit",event=>{event.preventDefault();submitTask($("chatInput").value);});
+document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{showView("assistant");submitTask(button.dataset.prompt);}));
+$("clearActivity").addEventListener("click",()=>{state.activity=[];renderActivity();});
+function tickClock(){$("footerClock").textContent=new Date().toLocaleTimeString("en-IN",{hour12:false});}tickClock();setInterval(tickClock,1000);
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("voiceButton").addEventListener("click",()=>{if(!Recognition){$("voiceStatus").textContent="VOICE INPUT NOT SUPPORTED IN THIS BROWSER";return;}if(state.recognition){state.recognition.stop();state.recognition=null;$("voiceStatus").textContent="VOICE INPUT STOPPED";return;}const recognition=new Recognition();state.recognition=recognition;recognition.lang="en-IN";recognition.interimResults=false;recognition.maxAlternatives=1;$("voiceStatus").textContent="LISTENING… SPEAK YOUR COMMAND";recognition.onresult=event=>{const transcript=event.results[0][0].transcript.trim();$("voiceStatus").textContent="VOICE COMMAND CAPTURED";submitTask(transcript);};recognition.onerror=event=>{$("voiceStatus").textContent="VOICE ERROR: "+event.error;state.recognition=null;};recognition.onend=()=>{if(state.recognition===recognition)state.recognition=null;if($("voiceStatus").textContent.startsWith("LISTENING"))$("voiceStatus").textContent="VOICE INPUT READY";};try{recognition.start();}catch{$("voiceStatus").textContent="VOICE INPUT COULD NOT START";}});
+function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quoted&&next==='"'){cell+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===","&&!quoted){row.push(cell);cell="";}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&next==="\n")i++;row.push(cell);if(row.some(value=>value.trim()!==""))rows.push(row);row=[];cell="";}else cell+=ch;}row.push(cell);if(row.some(value=>value.trim()!==""))rows.push(row);if(!rows.length)throw new Error("The CSV file is empty.");const headers=rows[0].map((value,index)=>value.trim()||"Column "+(index+1));const records=rows.slice(1).map(values=>headers.map((_,index)=>(values[index]??"").trim()));return{headers,records};}
+function profileCSV(headers,records){const missing=records.reduce((sum,row)=>sum+row.filter(value=>value==="").length,0);const seen=new Set();let duplicates=0;records.forEach(row=>{const key=JSON.stringify(row);if(seen.has(key))duplicates++;else seen.add(key);});$("rowCount").textContent=records.length.toLocaleString("en-IN");$("columnCount").textContent=headers.length;$("missingCount").textContent=missing.toLocaleString("en-IN");$("duplicateCount").textContent=duplicates.toLocaleString("en-IN");$("qualityState").textContent=missing||duplicates?"REVIEW SUGGESTED":"INITIAL CHECK PASSED";const pct=records.length&&headers.length?(missing/(records.length*headers.length)*100).toFixed(1):0;$("qualityMessage").textContent=records.length+" rows profiled. "+missing+" missing cells ("+pct+"%). "+duplicates+" duplicate rows detected. This is an initial structural check, not a full business validation.";$("previewLabel").textContent=Math.min(8,records.length)+" OF "+records.length+" ROWS";const table=document.createElement("table"),thead=document.createElement("thead"),headRow=document.createElement("tr");headers.forEach(header=>{const th=document.createElement("th");th.textContent=header;headRow.append(th);});thead.append(headRow);table.append(thead);const tbody=document.createElement("tbody");records.slice(0,8).forEach(record=>{const tr=document.createElement("tr");record.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});tbody.append(tr);});table.append(tbody);$("tableWrap").replaceChildren(table);const summary=$("columnSummary");summary.replaceChildren();headers.forEach((header,index)=>{const values=records.map(row=>row[index]||"");const nonempty=values.filter(Boolean);const numeric=nonempty.length>0&&nonempty.every(value=>value.trim()!==""&&Number.isFinite(Number(value)));const unique=new Set(nonempty).size,missingCount=values.length-nonempty.length;const line=document.createElement("div");line.className="column-row";const name=document.createElement("b");name.textContent=header;const type=document.createElement("span");type.textContent=numeric?"NUMERIC":"TEXT / MIXED";const detail=document.createElement("small");detail.textContent=unique+" unique · "+missingCount+" missing"+(numeric&&nonempty.length?" · range "+nonempty.map(Number).reduce((min,value)=>Math.min(min,value),Infinity)+" to "+nonempty.map(Number).reduce((max,value)=>Math.max(max,value),-Infinity):"");line.append(name,type,detail);summary.append(line);});}
+$("csvFile").addEventListener("change",async event=>{const file=event.target.files[0];if(!file)return;if(file.size>10*1024*1024){$("fileMeta").textContent="File exceeds the 10 MB browser analysis limit.";event.target.value="";return;}try{const parsed=parseCSV(await file.text());if(parsed.headers.length>1000||parsed.records.length>100000)throw new Error("Dataset exceeds the browser preview limit (100,000 rows or 1,000 columns).");profileCSV(parsed.headers,parsed.records);$("fileMeta").textContent=file.name+" · "+(file.size/1024).toFixed(1)+" KB";recordActivity("Profiled CSV locally: "+file.name);}catch(error){$("fileMeta").textContent="Could not analyse file: "+error.message;}});
+const drop=$("dropZone");["dragenter","dragover"].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.add("dragging");}));["dragleave","drop"].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove("dragging");}));drop.addEventListener("drop",event=>{const file=event.dataTransfer.files[0];if(file){const transfer=new DataTransfer();transfer.items.add(file);$("csvFile").files=transfer.files;$("csvFile").dispatchEvent(new Event("change"));}});
+renderActivity();renderApprovals(0);state.base=sessionStorage.getItem("jarvis_agent_url")||"";state.token=sessionStorage.getItem("jarvis_agent_token")||"";if(state.base&&state.token){refreshStatus();window.jarvisPoll=setInterval(refreshStatus,15000);}else{setConnected(false);setTimeout(openConnection,500);}
+})();

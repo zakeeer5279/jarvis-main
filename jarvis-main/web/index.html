@@ -3,62 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050b16">
-  <meta name="description" content="Meet J.A.R.V.I.S. — one intelligent assistant for personal productivity and enterprise analytics.">
-  <title>J.A.R.V.I.S. — Intelligence, in motion.</title>
+  <meta name="theme-color" content="#050a13">
+  <meta name="description" content="J.A.R.V.I.S. unified AI command dashboard for personal workflows and enterprise analytics.">
+  <title>J.A.R.V.I.S. — Command Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/dashboard.css">
 </head>
-<body>
+<body class="app-body">
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
-  <header class="site-header">
-    <a class="brand" href="#home" aria-label="JARVIS home"><span class="brand-symbol">J</span><span>J.A.R.V.I.S.<small>JUST A RATHER VERY INTELLIGENT SYSTEM</small></span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="site-nav" id="siteNav"><a href="#platform">Platform</a><a href="#modes">Two modes</a><a href="#principles">Our principles</a><a class="nav-cta" href="#get-started">Explore JARVIS <span>↗</span></a></nav>
-  </header>
-
-  <main>
-    <section class="hero section-wrap" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><i></i> A NEW WAY TO WORK WITH AI</div>
-        <h1>Intelligence,<br><span>in motion.</span></h1>
-        <p class="hero-lede">Meet one intelligent system that moves between your everyday tasks and your most important business questions — with you in control.</p>
-        <div class="hero-actions"><a class="button button-primary" href="#modes">Discover the platform <span>↗</span></a><a class="text-link" href="#platform">See how it works <span>↓</span></a></div>
-        <div class="hero-proof"><span class="proof-line"></span><p>ONE CORE. TWO MODES. A CLEARER WAY FORWARD.</p></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand app-brand" href="/" aria-label="JARVIS dashboard home">
+        <span class="brand-symbol">J</span><span>J.A.R.V.I.S.<small>COMMAND INTERFACE</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Workspace navigation">
+        <button class="side-link active" data-view="assistant"><span class="side-icon">⌘</span> Command center <kbd>01</kbd></button>
+        <button class="side-link" data-view="enterprise"><span class="side-icon">▦</span> Data analyst <kbd>02</kbd></button>
+        <button class="side-link" data-view="activity"><span class="side-icon">◷</span> Activity <kbd>03</kbd></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="connection-card">
+        <div class="connection-head"><span class="status-dot" id="sidebarDot"></span><span id="sidebarConnection">AGENT DISCONNECTED</span></div>
+        <p id="sidebarEndpoint">Connect your private Jarvis agent to begin.</p>
+        <button class="outline-button full-button" id="openConnection">Configure connection <span>↗</span></button>
       </div>
-      <div class="hero-visual" aria-label="Animated JARVIS intelligence core">
-        <div class="visual-top"><span>J.A.R.V.I.S. / CORE</span><span class="live-indicator"><i></i> SYSTEM CONCEPT</span></div>
-        <div class="core-scene"><div class="core-halo halo-one"></div><div class="core-halo halo-two"></div><div class="core-halo halo-three"></div><div class="core-orbit orbit-one"></div><div class="core-orbit orbit-two"></div><div class="core-orbit orbit-three"></div><div class="core-grid"></div><div class="core-sphere"><span>J</span></div><i class="satellite satellite-one"></i><i class="satellite satellite-two"></i><i class="satellite satellite-three"></i></div>
-        <div class="visual-bottom"><span>UNIFIED INTELLIGENCE ENGINE</span><span>01 — 02</span></div>
-        <div class="floating-tag tag-left"><b>01</b><span>PERSONAL<br>AGENT</span></div><div class="floating-tag tag-right"><b>02</b><span>ENTERPRISE<br>ANALYST</span></div>
-      </div>
-    </section>
+      <div class="sidebar-footer"><span class="mini-core">J</span><span>PERSONAL INSTANCE<small>SECURE SESSION</small></span><span class="version">V1.0</span></div>
+    </aside>
 
-    <section class="ticker" aria-label="Platform capabilities"><div class="ticker-track"><span>THINK</span><i>✳</i><span>ANALYZE</span><i>✳</i><span>CREATE</span><i>✳</i><span>ORCHESTRATE</span><i>✳</i><span>THINK</span><i>✳</i><span>ANALYZE</span><i>✳</i><span>CREATE</span><i>✳</i><span>ORCHESTRATE</span><i>✳</i></div></section>
+    <main class="main-area">
+      <header class="app-topbar">
+        <div class="mobile-brand"><span class="brand-symbol">J</span><span>J.A.R.V.I.S.</span></div>
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong id="pageTitle">COMMAND CENTER</strong></div>
+        <div class="topbar-actions">
+          <div class="live-pill"><i class="status-dot" id="topDot"></i><span id="topConnection">OFFLINE</span></div>
+          <button class="icon-button" id="settingsButton" aria-label="Connection settings" title="Connection settings">⚙</button>
+        </div>
+      </header>
 
-    <section class="intro section-wrap" id="platform">
-      <div class="section-kicker">01 / THE PLATFORM</div>
-      <div class="intro-content"><h2>Less switching.<br><span>More doing.</span></h2><div><p>Most tools solve one small part of your day. J.A.R.V.I.S. brings assistance, automation and analysis into one coherent experience.</p><p>Choose the mode that fits the work. The same core adapts its tools, permissions and context to the task at hand.</p></div></div>
-      <div class="principle-row"><article><span>01</span><h3>One conversation</h3><p>A single place to ask, explore, plan and move work forward.</p></article><article><span>02</span><h3>Context that matters</h3><p>Tools and information are scoped to the mode you choose.</p></article><article><span>03</span><h3>You stay in control</h3><p>Clear permissions and approval before sensitive actions.</p></article></div>
-    </section>
+      <section class="view active-view" id="assistantView">
+        <div class="welcome-row">
+          <div><div class="eyebrow"><i></i> UNIFIED INTELLIGENCE SYSTEM</div><h1>Good to see you.<br><span>What are we solving?</span></h1><p class="welcome-copy">One workspace for personal productivity, automation and intelligent assistance.</p></div>
+          <div class="core-widget"><div class="core-orbit"></div><div class="core-orbit orbit-reverse"></div><div class="core-glow">J</div><span>CORE<br>READY</span></div>
+        </div>
+        <div class="mode-switch-wrap">
+          <div><span class="eyebrow">ACTIVE WORKSPACE</span><p>Choose the context for your next task.</p></div>
+          <div class="mode-switch" role="group" aria-label="Choose workspace mode">
+            <button class="mode-choice selected" data-mode="personal"><span>01</span><span><b>Personal Agent</b><small>PRODUCTIVITY & AUTOMATION</small></span></button>
+            <button class="mode-choice" data-mode="enterprise"><span>02</span><span><b>Enterprise Analyst</b><small>DATA & BUSINESS INSIGHTS</small></span></button>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <article class="metric-card"><span>AGENT STATUS</span><strong id="metricStatus">OFFLINE</strong><small id="metricStatusNote">Connect your Windows agent</small></article>
+          <article class="metric-card"><span>CPU UTILIZATION</span><strong id="cpuValue">—</strong><div class="metric-track"><i id="cpuBar"></i></div></article>
+          <article class="metric-card"><span>MEMORY UTILIZATION</span><strong id="memoryValue">—</strong><div class="metric-track"><i id="memoryBar"></i></div></article>
+          <article class="metric-card"><span>RUNTIME</span><strong id="runtimeValue">—</strong><small id="batteryValue">Battery —</small></article>
+        </div>
 
-    <section class="modes-section" id="modes"><div class="section-wrap">
-      <div class="section-kicker">02 / TWO WAYS TO WORK</div><div class="section-title"><h2>One intelligence.<br><span>Two perspectives.</span></h2><p>Switch between personal productivity and enterprise insight without switching platforms.</p></div>
-      <div class="mode-explorer">
-        <div class="mode-tabs" role="tablist" aria-label="Choose a JARVIS mode"><button class="mode-tab active" id="personalTab" role="tab" aria-selected="true" aria-controls="modeDetail" data-mode="personal"><span>01</span> Personal Agent <i>↗</i></button><button class="mode-tab" id="enterpriseTab" role="tab" aria-selected="false" aria-controls="modeDetail" data-mode="enterprise"><span>02</span> Enterprise Analyst <i>↗</i></button></div>
-        <article class="mode-detail" id="modeDetail" role="tabpanel" aria-live="polite"><div class="mode-detail-copy"><div class="eyebrow" id="modeEyebrow">YOUR EVERYDAY ADVANTAGE</div><h3 id="modeTitle">Make room<br>for what matters.</h3><p id="modeDescription">Let J.A.R.V.I.S. help with research, professional profile reviews, job discovery and repeatable personal workflows.</p><a class="text-link" href="#get-started" id="modeLink">Explore Personal Agent <span>↗</span></a></div><div class="mode-art" id="modeArt"><div class="art-orbit"></div><div class="art-orbit art-orbit-two"></div><div class="art-center" id="art-center">01</div><div class="art-label label-a">RESEARCH</div><div class="art-label label-b">AUTOMATION</div><div class="art-label label-c">PRODUCTIVITY</div></div></article>
-        <div class="mode-capabilities" id="modeCapabilities"><span>WEB RESEARCH</span><span>PROFILE REVIEW</span><span>JOB DISCOVERY</span><span>WORKFLOW AUTOMATION</span></div>
-      </div>
-    </div></section>
+        <div class="workspace-grid">
+          <section class="panel chat-panel">
+            <div class="panel-heading"><div><span class="eyebrow">PERSONAL AGENT / SESSION</span><h2>Talk to Jarvis</h2></div><span class="panel-live"><i class="status-dot" id="chatDot"></i> <span id="chatStatus">WAITING FOR CONNECTION</span></span></div>
+            <div class="chat-log" id="chatLog" aria-live="polite">
+              <div class="empty-chat"><div class="empty-orb">J</div><h3>Your command center is ready.</h3><p>Connect your private agent, then ask Jarvis to research, open an application or help with a workflow.</p></div>
+            </div>
+            <div class="suggestion-row">
+              <button class="suggestion" data-prompt="What can you help me with?">What can you do?</button>
+              <button class="suggestion" data-prompt="Open GitHub">Open GitHub</button>
+              <button class="suggestion" data-prompt="Search Google for the latest AI agent news">Search the web</button>
+            </div>
+            <form class="composer" id="chatForm"><button class="composer-plus" type="button" id="voiceButton" title="Voice input" aria-label="Voice input">◉</button><input id="chatInput" type="text" maxlength="2000" placeholder="Message J.A.R.V.I.S..." autocomplete="off" required><button class="send-button" type="submit" aria-label="Send message">➤</button></form>
+            <div class="composer-foot"><span id="voiceStatus">TEXT MODE · VOICE AVAILABLE IN SUPPORTED BROWSERS</span><span>ENTER TO SEND</span></div>
+          </section>
 
-    <section class="workflow section-wrap"><div class="section-kicker">03 / THE EXPERIENCE</div><div class="section-title"><h2>From intent<br><span>to impact.</span></h2><p>A considered workflow keeps the experience clear, useful and accountable.</p></div><div class="steps"><article><span>01</span><div><h3>Tell JARVIS what you need</h3><p>Start with a natural-language request by text or voice.</p></div></article><article><span>02</span><div><h3>Understand the plan</h3><p>J.A.R.V.I.S. identifies the task, context and permitted tools.</p></div></article><article><span>03</span><div><h3>Review important actions</h3><p>Actions with external impact require your explicit approval.</p></div></article><article><span>04</span><div><h3>See the outcome</h3><p>Get a clear result, with useful context about what happened.</p></div></article></div></section>
+          <aside class="right-column">
+            <section class="panel quick-panel"><div class="panel-heading"><div><span class="eyebrow">SHORTCUTS</span><h2>Quick actions</h2></div><span class="subtle-code">04 TOOLS</span></div>
+              <div class="quick-actions">
+                <button data-prompt="Open Chrome"><span>◉</span><b>Open browser</b><small>Launch Chrome</small><i>↗</i></button>
+                <button data-prompt="Open Notepad"><span>▤</span><b>Open Notepad</b><small>Windows application</small><i>↗</i></button>
+                <button data-prompt="Open my Naukri profile"><span>◎</span><b>Job workspace</b><small>Open Naukri profile</small><i>↗</i></button>
+                <button data-prompt="Open VS Code"><span>⌘</span><b>Developer tools</b><small>Launch VS Code</small><i>↗</i></button>
+              </div>
+            </section>
+            <section class="panel approval-panel"><div class="panel-heading"><div><span class="eyebrow">HUMAN IN THE LOOP</span><h2>Approvals</h2></div><span class="approval-count" id="approvalCount">0</span></div><div class="approval-empty" id="approvalEmpty"><span>✓</span><p>No pending approvals.</p><small>Actions requiring confirmation will appear here.</small></div><div id="approvalList"></div></section>
+            <section class="panel system-panel"><div class="panel-heading"><div><span class="eyebrow">SYSTEM</span><h2>Environment</h2></div></div><div class="system-line"><span>AI provider</span><b>OLLAMA / LOCAL</b></div><div class="system-line"><span>Host runtime</span><b id="pythonValue">NOT CONNECTED</b></div><div class="system-line"><span>Transport</span><b>PRIVATE HTTPS / LOCAL</b></div></section>
+          </aside>
+        </div>
+      </section>
 
-    <section class="principles-section" id="principles"><div class="section-wrap principles-layout"><div><div class="section-kicker">04 / BUILT WITH INTENTION</div><h2>Powerful by design.<br><span>Responsible by default.</span></h2><p class="principles-lede">Useful AI needs more than capability. It needs boundaries that are understandable and enforceable.</p></div><div class="principle-list"><article><b>01</b><div><h3>Permission-aware</h3><p>Access is limited to the tools and resources required for the selected mode.</p></div></article><article><b>02</b><div><h3>Separated by design</h3><p>Personal and enterprise contexts are kept apart through server-enforced controls.</p></div></article><article><b>03</b><div><h3>Human approval</h3><p>Sensitive or externally visible actions pause for your approval.</p></div></article><article><b>04</b><div><h3>Transparent activity</h3><p>Important operations are designed to be traceable and reviewable.</p></div></article></div></div></section>
+      <section class="view" id="enterpriseView">
+        <div class="view-heading"><div class="eyebrow"><i></i> ENTERPRISE ANALYST</div><h1>Make data<br><span>make sense.</span></h1><p>Upload a CSV to profile its structure, inspect quality signals and preview business metrics. Files are analysed in this browser and are not uploaded to a server.</p></div>
+        <div class="data-workspace">
+          <section class="panel upload-panel"><div class="panel-heading"><div><span class="eyebrow">01 / DATA SOURCE</span><h2>Bring your dataset</h2></div><span class="subtle-code">CSV · LOCAL ANALYSIS</span></div><label class="drop-zone" id="dropZone" for="csvFile"><span class="upload-icon">⇧</span><b>Drop a CSV file here</b><small>or click to browse · up to 10 MB</small><input id="csvFile" type="file" accept=".csv,text/csv"></label><div class="file-meta" id="fileMeta">No dataset selected</div><div class="data-notice"> <b>Privacy note</b><span>Analysis runs locally in your browser. No file is sent to the Jarvis agent or a cloud model.</span></div></section>
+          <section class="panel quality-panel"><div class="panel-heading"><div><span class="eyebrow">02 / DATA PROFILE</span><h2>Quality overview</h2></div><span class="subtle-code" id="qualityState">AWAITING DATA</span></div><div class="quality-metrics"><article><strong id="rowCount">—</strong><span>ROWS</span></article><article><strong id="columnCount">—</strong><span>COLUMNS</span></article><article><strong id="missingCount">—</strong><span>MISSING CELLS</span></article><article><strong id="duplicateCount">—</strong><span>DUPLICATE ROWS</span></article></div><div class="quality-message" id="qualityMessage">Upload a CSV dataset to generate its initial profile.</div></section>
+          <section class="panel preview-panel"><div class="panel-heading"><div><span class="eyebrow">03 / DATA PREVIEW</span><h2>First 8 rows</h2></div><span class="subtle-code" id="previewLabel">NO DATA</span></div><div class="table-wrap" id="tableWrap"><div class="table-placeholder">Your data preview will appear here.</div></div></section>
+          <section class="panel columns-panel"><div class="panel-heading"><div><span class="eyebrow">04 / COLUMN INSIGHTS</span><h2>Field summary</h2></div></div><div class="column-summary" id="columnSummary"><p>Column types and missing-value rates will appear after upload.</p></div></section>
+        </div>
+      </section>
 
-    <section class="closing section-wrap" id="get-started"><div class="closing-glow"></div><div class="section-kicker">05 / THE NEXT STEP</div><h2>Your work has a<br><span>new co-pilot.</span></h2><p>Explore what one connected intelligence platform could make possible.</p><a class="button button-primary" href="#platform">Get in touch <span>↗</span></a><div class="closing-mark">J</div></section>
-  </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-symbol">J</span><span>J.A.R.V.I.S.<small>INTELLIGENCE, IN MOTION.</small></span></a><span>ONE CORE. TWO MODES.</span><a href="#home">BACK TO TOP ↑</a><small>© <span id="year"></span> J.A.R.V.I.S. Concept experience.</small></footer>
+      <section class="view" id="activityView">
+        <div class="view-heading"><div class="eyebrow"><i></i> SESSION HISTORY</div><h1>Recent <span>activity.</span></h1><p>Actions and responses from this browser session.</p></div>
+        <section class="panel activity-panel"><div class="panel-heading"><div><span class="eyebrow">CURRENT SESSION</span><h2>Conversation timeline</h2></div><button class="outline-button" id="clearActivity">Clear session</button></div><div id="activityList" class="activity-list"><p class="empty-activity">No activity recorded yet. Start a conversation with Jarvis.</p></div></section>
+      </section>
+
+      <footer class="app-footer"><span>J.A.R.V.I.S. / UNIFIED COMMAND INTERFACE</span><span>YOU ARE IN CONTROL · <b id="footerClock">--:--:--</b></span></footer>
+    </main>
+  </div>
+
+  <dialog class="connection-dialog" id="connectionDialog">
+    <form method="dialog" class="dialog-top"><div><span class="eyebrow">PRIVATE AGENT LINK</span><h2>Connect your Jarvis core</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></form>
+    <p class="dialog-copy">Connect to the Python agent running on your Windows PC. For remote access, use the private HTTPS address provided by Tailscale Serve.</p>
+    <form id="connectionForm" class="connection-form">
+      <label for="agentUrl">Agent URL</label><input id="agentUrl" type="url" placeholder="https://your-device.tailnet.ts.net" required>
+      <label for="agentToken">Private bearer token</label><input id="agentToken" type="password" placeholder="Paste your JARVIS_REMOTE_TOKEN" autocomplete="off" required>
+      <div class="dialog-note">Your token is stored only in this browser tab's session storage and cleared when the tab session ends. Never paste it into a public repository or share it.</div>
+      <div class="dialog-error" id="connectionError" role="alert"></div>
+      <div class="dialog-actions"><button type="button" class="outline-button" id="disconnectButton">Disconnect</button><button type="submit" class="button button-primary" id="connectButton">Connect agent <span>↗</span></button></div>
+    </form>
+    <p class="dialog-help">Need setup instructions? Read <a href="https://github.com/zakeeer5279/jarvis-main/blob/feature/unified-jarvis-platform-v1/jarvis-main/REMOTE-ACCESS.md" target="_blank" rel="noreferrer">the private connection guide ↗</a>.</p>
+  </dialog>
   <script src="/app.js"></script>
-</body></html>
+</body>
+</html>

@@ -2,7 +2,7 @@ name: Jarvis checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
     branches: [main]
 
@@ -20,15 +20,26 @@ jobs:
           cache: "pip"
           cache-dependency-path: jarvis-main/requirements.txt
 
-      - name: Install dependencies
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
         working-directory: jarvis-main
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
-      - name: Compile Python source
+      - name: Compile all Python source
         working-directory: jarvis-main
-        run: python -m py_compile jarvis.py tests/test_smoke.py
+        run: python -m compileall -q .
+
+      - name: Check dashboard JavaScript syntax
+        working-directory: jarvis-main
+        run: |
+          node --check web/app.js
+          node --check dashboard/app.js
 
       - name: Run offline smoke tests
         working-directory: jarvis-main
